@@ -1,8 +1,8 @@
-import React from 'react';
-import { Outlet } from 'react-router';
+'use client';
+
 import UserSidebar from '../components/UserDashboard/UserSidebar';
 
-const UserDashboardLayout = () => {
+const UserDashboardLayout = ({ children }) => {
     return (
         <div className="min-h-screen">
             <div className="flex flex-col md:flex-row gap-4">
@@ -10,7 +10,7 @@ const UserDashboardLayout = () => {
                 <UserSidebar />
                 </div>
                 <main className="w-full lg:w-11/12 mx-auto">
-                    <Outlet />
+                    {children}
                 </main>
             </div>
         </div>

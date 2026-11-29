@@ -1,23 +1,19 @@
 # Dining Management Frontend
 
-The frontend for a web-based dining management system. It helps members register for meals and view their dining finances, while administrators manage schedules, members, deposits, expenses, and monthly accounts.
+The frontend for a web-based dining management system. Members register for meals and review their dining finances; administrators manage schedules, members, deposits, expenses, and monthly accounts.
 
-This application is built with React and Vite and communicates with the companion [Express/MongoDB backend](https://github.com/sami157/dining-management-server).
+The application uses Next.js App Router with JavaScript and exports static files for Vercel and Surge. It continues to use the companion Express/MongoDB backend without backend changes.
 
 ## Features
 
 ### Members
 
 - Firebase email/password authentication
-- Meal schedule and meal registration management
-- Bulk meal registration for a month
-- Meal quantity updates, cancellations, and comments
-- Default meal preferences
-- Upcoming meal overview
-- Profile management, including a separate opt-in delivery address for next-day meal summary emails
-- Optional next-day meal summary email preferences
+- Meal registration, cancellation, quantity updates, and comments
+- Meal schedule, upcoming meals, and default meal preferences
+- Profile management and next-day meal summary email preferences
 - Meal totals, deposits, balances, and finalized financial information
-- Personal meal registration and deregistration activity history
+- Personal registration and deregistration activity history
 
 ### Administrators
 
@@ -27,111 +23,114 @@ This application is built with React and Vite and communicates with the companio
 - Role, fixed deposit, and mosque fee management
 - Late meal registration and cancellation on behalf of members
 - Deposit and expense management
-- Meal-rate and monthly financial finalization
-- Historical finalized-month data
-- User activity-log review for administrators
+- Meal-rate calculations and monthly financial finalization
+- Historical finalized-month data and user activity review
 
 ## Technology
 
-- React 19
-- Vite
-- React Router
+- Next.js App Router and React 19 (JavaScript/JSX)
+- shadcn/ui components and Tailwind CSS v4
 - TanStack React Query
 - Firebase Authentication
 - Axios
-- Tailwind CSS and daisyUI
-- React Hook Form
-- Recharts
+- React Hook Form and Recharts
 - Motion and Lottie animations
 
 ## Project structure
 
-```text
+~~~text
 src/
-├── auth/          Firebase authentication context and provider
-├── components/    Shared UI and dashboard components
-├── hooks/         Authentication, role, and API hooks
-├── layouts/       Public, member dashboard, and admin dashboard layouts
-├── pages/         Application screens
-├── router/        React Router configuration
-└── utils/         Roles, meal types, registration, and user helpers
-```
-
-The application entry point is `src/main.jsx`. It wraps the router with `QueryClientProvider` and `AuthProvider`.
+├── app/             Next.js routes and root layout
+├── auth/            Firebase authentication provider
+├── components/      Shared shell, domain components, and shadcn/ui
+├── hooks/           Authentication, role, and API hooks
+├── layouts/         Member and administrator dashboard shells
+├── screens/         Screen content rendered by App Router pages
+├── utils/           Roles, meal types, registration, and user helpers
+└── lib/             Shared UI utilities
+~~~
 
 ## Routes
 
 | Area | Routes |
 | --- | --- |
-| Public | `/`, `/login`, `/register` |
-| Member dashboard | `/user-dashboard`, `/user-dashboard/meal-sheet`, `/user-dashboard/comments`, `/user-dashboard/financial-information`, `/user-dashboard/profile`, `/user-dashboard/activity-log` |
-| Admin dashboard | `/admin-dashboard/meal-schedule`, `/admin-dashboard/fund-management`, `/admin-dashboard/member-management`, `/admin-dashboard/history`, `/admin-dashboard/activity-log` |
+| Public | /, /login, /register |
+| Member | /user-dashboard, /user-dashboard/meal-sheet, /user-dashboard/comments, /user-dashboard/financial-information, /user-dashboard/profile, /user-dashboard/activity-log, /user-profile |
+| Administrator | /admin-dashboard, /admin-dashboard/meal-schedule, /admin-dashboard/fund-management, /admin-dashboard/member-management, /admin-dashboard/history, /admin-dashboard/activity-log |
 
-Member routes require authentication. Admin routes additionally require an administrative role returned by the backend.
+The profile screen is available at both /user-dashboard/profile and /user-profile. Member and administrator route guards use the existing Firebase client authentication and backend role data.
 
 ## Prerequisites
 
-- Node.js 18 or newer
+- Node.js 20.9 or newer
 - npm
-- A running instance of the dining-management backend
+- A running dining-management backend
 - A Firebase project with Email/Password authentication enabled
 
 ## Getting started
 
 From this directory:
 
-```bash
+~~~bash
 npm install
 npm run dev
-```
+~~~
 
-Vite will start the development server and print the local URL in the terminal.
-
-The backend normally runs at `http://localhost:5000`. API requests are currently configured in `src/hooks/useAxiosSecure.js` with that local base URL.
+Next.js starts the development server and prints its local URL.
 
 ## Environment variables
 
-Create a `.env.local` file in this directory with the Firebase web-app configuration:
+Create a .env.local file with the Firebase web-app configuration:
 
-```env
-VITE_apiKey=your-firebase-api-key
-VITE_authDomain=your-firebase-auth-domain
-VITE_projectId=your-firebase-project-id
-VITE_storageBucket=your-firebase-storage-bucket
-VITE_messagingSenderId=your-firebase-messaging-sender-id
-VITE_appId=your-firebase-app-id
-```
+~~~env
+NEXT_PUBLIC_FIREBASE_API_KEY=your-firebase-api-key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-firebase-auth-domain
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-firebase-project-id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-firebase-storage-bucket
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your-firebase-messaging-sender-id
+NEXT_PUBLIC_FIREBASE_APP_ID=your-firebase-app-id
+~~~
 
-Firebase values are read in `firebase/firebase.init.js`. Do not commit `.env.local` or other environment files.
+Firebase settings are read in firebase/firebase.init.js and included in the browser bundle at build time. These are Firebase web-app settings; do not place service-account credentials or other secrets in NEXT_PUBLIC variables. Do not commit .env.local.
 
-`VITE_API_URL` may be defined locally, but the current Axios hook does not read it yet; the API URL is still hardcoded to `http://localhost:5000`.
+API requests continue to use the base URL configured in src/hooks/useAxiosSecure.js. VITE_API_URL is not read by the frontend.
 
 ## Available scripts
 
-```bash
-npm run dev       # Start the Vite development server
-npm run build     # Create a production build in dist/
-npm run preview   # Preview the production build locally
+~~~bash
+npm run dev       # Start Next.js development mode
+npm run build     # Create the static export in out/
+npm run preview   # Serve out/ locally on http://localhost:4173
 npm run lint      # Run ESLint
-```
+~~~
 
-## Authentication and API requests
-
-`AuthProvider` listens for Firebase auth state changes and exposes the current user through the application context. `useAxiosSecure` attaches the current Firebase ID token as a Bearer token to authenticated API requests.
-
-The backend expects requests in this form:
-
-```http
-Authorization: Bearer <firebase_id_token>
-Content-Type: application/json
-```
-
-For the backend endpoint list and request formats, see [backend-reference.md](./backend-reference.md).
+The preview server requires a completed build. Next.js static export does not use next start.
 
 ## Deployment
 
-The project includes a `vercel.json` rewrite so client-side routes resolve to `index.html` when deployed to Vercel. Before deploying to production, configure the production API URL in the Axios hook and provide the Firebase environment variables in the hosting provider.
+### Vercel
+
+Connect the frontend repository to Vercel, use the Next.js framework preset, and run npm run build. Vercel detects the build output; if an output directory override is needed, use out. Configure the NEXT_PUBLIC_FIREBASE_* values in the project build environment before deploying. No Vite SPA rewrite is required.
+
+### Surge
+
+Build the static export, then publish the out directory with the Surge CLI. The public/CNAME file is copied into out and retains dining-management.surge.sh. The Vercel URL remains separate.
+
+No deployment or DNS changes are performed by this repository build.
+
+## Authentication and API requests
+
+AuthProvider listens for Firebase auth state changes and exposes the current user through the application context. useAxiosSecure attaches the current Firebase ID token as a Bearer token to authenticated API requests.
+
+The backend expects requests in this form:
+
+~~~http
+Authorization: Bearer <firebase_id_token>
+Content-Type: application/json
+~~~
+
+For backend endpoints and request formats, see backend-reference.md. For the Next.js route and export behavior, see docs/nextjs-reference.md.
 
 ## Related project
 
-The companion [backend repository](https://github.com/sami157/dining-management-server) provides the Express API, Firebase token verification, MongoDB persistence, role-based authorization, and financial calculations.
+The companion Express API provides Firebase token verification, MongoDB persistence, role-based authorization, and financial calculations.

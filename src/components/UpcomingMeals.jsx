@@ -6,6 +6,7 @@ import useAxiosSecure from '../hooks/useAxiosSecure';
 import UpcomingMealCard from '../components/UpcomingMealCard';
 import useAuth from '../hooks/useAuth';
 import { motion } from 'motion/react';
+import { Button } from './ui/button';
 
 const MotionDiv = motion.div;
 
@@ -59,17 +60,17 @@ const UpcomingMeals = () => {
     const dataLoading = mealLoading;
 
     return (
-        <div className="min-h-screen bg-base-300 p-4 md:p-8 transition-colors duration-300">
+        <div className="min-h-screen bg-background p-4 md:p-8 transition-colors duration-300">
             <div className="max-w-7xl mx-auto">
 
                 {/* Header Section */}
-                <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-base-300">
+                <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-border">
                     <div className="space-y-2">
                         <div className="flex items-center gap-2 text-primary mb-1">
                             <LayoutGrid size={20} />
                             <span className="text-xs font-black uppercase tracking-[0.2em]">User Portal</span>
                         </div>
-                        <h1 className="text-3xl font-black tracking-tight uppercase text-base-content">
+                        <h1 className="text-3xl font-black tracking-tight uppercase text-foreground">
                             Upcoming Meals
                         </h1>
                     </div>
@@ -77,14 +78,14 @@ const UpcomingMeals = () => {
 
                 {/* Date Range Badge */}
                 <div className="flex justify-center mb-8">
-                    <div className="flex w-fit items-center bg-base-200/50 p-1.5 rounded-2xl border border-base-300 shadow-none">
-                        <button onClick={handlePreviousWeek} className="btn btn-ghost btn-sm btn-circle"><ChevronLeft size={18} /></button>
-                        <button onClick={handleThisWeek} className="btn btn-ghost btn-sm px-4 font-bold uppercase tracking-widest">
+                    <div className="flex w-fit items-center bg-muted/50 p-1.5 rounded-2xl border border-border shadow-none">
+                        <Button type="button" variant="ghost" size="icon-sm" onClick={handlePreviousWeek} aria-label="Previous week"><ChevronLeft size={18} /></Button>
+                        <Button type="button" variant="ghost" size="sm" className="px-4 font-bold uppercase tracking-widest" onClick={handleThisWeek}>
                             <span className="text-sm font-bold uppercase tracking-tight">
                             {format(currentWeekStart, 'MMM dd')} — {format(weekEnd, 'MMM dd')}
                         </span>
-                        </button>
-                        <button onClick={handleNextWeek} className="btn btn-ghost btn-sm btn-circle"><ChevronRight size={18} /></button>
+                        </Button>
+                        <Button type="button" variant="ghost" size="icon-sm" onClick={handleNextWeek} aria-label="Next week"><ChevronRight size={18} /></Button>
                     </div>
                 </div>
 
@@ -115,8 +116,8 @@ const UpcomingMeals = () => {
                         })}
                     </div>
                 </main>
-                <footer className="mt-16 text-center border-t border-base-300 pt-10">
-                    <p className="text-sm text-base-content/30 font-black uppercase tracking-[0.2em]">
+                <footer className="mt-16 text-center border-t border-border pt-10">
+                    <p className="text-sm text-foreground/30 font-black uppercase tracking-[0.2em]">
                         Deadlines are managed by the mess managers
                     </p>
                 </footer>

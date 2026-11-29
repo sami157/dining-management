@@ -1,6 +1,8 @@
 import React from 'react';
 import { BanknoteArrowUp, CalendarCheck, CheckCircle2, Landmark, LockKeyhole, TrendingDown, TrendingUp, UserCheck, UsersRound, Wallet, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Button } from '../ui/button';
+import { Spinner } from '../ui/spinner';
 
 const currency = (value) => `Tk ${Number(value || 0).toLocaleString(undefined, {
     maximumFractionDigits: 2
@@ -9,26 +11,26 @@ const currency = (value) => `Tk ${Number(value || 0).toLocaleString(undefined, {
 const SummaryRowSkeleton = () => (
     <div className="flex items-center justify-between gap-4 py-3 animate-pulse">
         <div className="flex items-center gap-3">
-            <div className="skeleton h-5 w-5 rounded-full" />
-            <div className="skeleton h-4 w-32" />
+            <div className="animate-pulse bg-muted h-5 w-5 rounded-full" />
+            <div className="animate-pulse bg-muted h-4 w-32" />
         </div>
-        <p className="skeleton skeleton-text text-sm font-semibold">Loading</p>
+        <p className="animate-pulse bg-muted opacity-50 text-sm font-semibold">Loading</p>
     </div>
 );
 
 const SummaryRow = ({ label, value, icon, status, isLoading, helper }) => (
     <div className="flex items-center justify-between gap-4 py-3">
-        <div className="flex items-center gap-3 min-w-0 text-base-content/60">
+        <div className="flex items-center gap-3 min-w-0 text-foreground/60">
             {React.createElement(icon, { size: 18 })}
             <div className="min-w-0">
                 <p className="text-sm font-medium truncate">{label}</p>
-                {helper && <p className="text-xs text-base-content/40">{helper}</p>}
+                {helper && <p className="text-xs text-foreground/40">{helper}</p>}
             </div>
         </div>
         {isLoading ? (
-            <p className="skeleton skeleton-text text-sm font-semibold">Loading</p>
+            <p className="animate-pulse bg-muted opacity-50 text-sm font-semibold">Loading</p>
         ) : (
-            <p className={`text-sm font-semibold text-right ${status === 'positive' ? 'text-success' : status === 'negative' ? 'text-error' : 'text-base-content'}`}>
+            <p className={`text-sm font-semibold text-right ${status === 'positive' ? 'text-success' : status === 'negative' ? 'text-destructive' : 'text-foreground'}`}>
                 {value}
             </p>
         )}
@@ -79,27 +81,31 @@ const MonthlySummary = ({ totalExpenses, depositsData, monthFinalized, finalizeM
 
     const showUndoConfirmation = () => {
         toast.custom((t) => (
-            <div className='flex flex-col gap-4 bg-base-100 drop-shadow-2xl p-4 rounded-2xl border border-base-300'>
+            <div className='flex flex-col gap-4 bg-card drop-shadow-2xl p-4 rounded-2xl border border-border'>
                 <div>
                     <p className='font-medium'>Undo finalization for this month?</p>
-                    <p className='text-sm text-base-content/60 mt-1'>This will reopen the current month&apos;s finance records.</p>
+                    <p className='text-sm text-foreground/60 mt-1'>This will reopen the current month&apos;s finance records.</p>
                 </div>
                 <div className='flex justify-end gap-2 items-center'>
-                    <button
-                        className='btn btn-sm btn-ghost'
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => toast.dismiss(t.id)}
                     >
                         Cancel
-                    </button>
-                    <button
-                        className='btn btn-sm btn-error text-error-content'
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
                         onClick={async () => {
                             toast.dismiss(t.id);
                             await undoFinalization();
                         }}
                     >
                         Undo Finalization
-                    </button>
+                    </Button>
                 </div>
             </div>
         ), {
@@ -109,43 +115,45 @@ const MonthlySummary = ({ totalExpenses, depositsData, monthFinalized, finalizeM
     };
 
     return (
-        <section className="rounded-lg border border-base-300 px-4 py-3">
+        <section className="rounded-lg border border-border px-4 py-3">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-2">
                 <div>
                     <h2 className="text-sm font-bold tracking-tight">Monthly Summary</h2>
-                    <p className="text-xs text-base-content/50 mt-0.5">Live finance overview for the selected month.</p>
+                    <p className="text-xs text-foreground/50 mt-0.5">Live finance overview for the selected month.</p>
                 </div>
                 {showFinalizeButton && (
-                    <button
+                    <Button
+                        type="button"
                         onClick={finalizeMonth}
                         disabled={isLoading || finalizationActionLoading}
-                        className="btn btn-sm btn-primary"
+                        size="sm"
                     >
                         {finalizationActionLoading ? (
-                            <span className="loading loading-spinner loading-xs" />
+                            <Spinner className="size-3" />
                         ) : (
                             <CheckCircle2 size={16} />
                         )}
                         Finalize
-                    </button>
+                    </Button>
                 )}
                 {showUndoButton && (
-                    <button
+                    <Button
+                        type="button"
                         onClick={showUndoConfirmation}
                         disabled={isLoading || finalizationActionLoading}
-                        className="btn bg-error text-base-100"
+                        variant="destructive"
                     >
                         {finalizationActionLoading ? (
-                            <span className="loading loading-spinner loading-xs" />
+                            <Spinner className="size-3" />
                         ) : (
                             <LockKeyhole size={16} />
                         )}
                         Undo Finalization
-                    </button>
+                    </Button>
                 )}
             </div>
 
-            <div className="divide-y divide-base-300">
+            <div className="divide-y divide-border">
                 {isLoading ? (
                     Array.from({ length: 6 }).map((_, index) => <SummaryRowSkeleton key={index} />)
                 ) : (
@@ -178,8 +186,8 @@ const MonthlySummary = ({ totalExpenses, depositsData, monthFinalized, finalizeM
             </div>
 
             {isRefreshing && !isLoading && (
-                <div className="flex items-center gap-2 pt-3 text-xs font-semibold uppercase tracking-widest text-base-content/40">
-                    <span className="loading loading-spinner loading-xs text-primary"></span>
+                <div className="flex items-center gap-2 pt-3 text-xs font-semibold uppercase tracking-widest text-foreground/40">
+                    <Spinner className="size-3 text-primary" />
                     Refreshing summary
                 </div>
             )}

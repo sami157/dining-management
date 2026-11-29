@@ -20,6 +20,10 @@ import {
 } from 'lucide-react';
 import useAxiosSecure from '../hooks/useAxiosSecure';
 import useAuth from '../hooks/useAuth';
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
+import { Spinner } from './ui/spinner';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const PAGE_SIZE = 25;
 const DATE_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -98,7 +102,7 @@ const getActionMeta = action => {
             label: 'Registration',
             icon: CircleCheck,
             color: 'text-success',
-            badge: 'badge-success',
+            badgeClass: 'border-success/40 text-success',
             iconSurface: 'text-success'
         };
     }
@@ -107,9 +111,9 @@ const getActionMeta = action => {
         return {
             label: 'Cancellation',
             icon: Ban,
-            color: 'text-error',
-            badge: 'badge-error',
-            iconSurface: 'text-error'
+            color: 'text-destructive',
+            badgeClass: 'border-destructive/40 text-destructive',
+            iconSurface: 'text-destructive'
         };
     }
 
@@ -117,7 +121,7 @@ const getActionMeta = action => {
         label: titleCase(action || 'Unknown activity'),
         icon: CircleAlert,
         color: 'text-warning',
-        badge: 'badge-warning',
+        badgeClass: 'border-warning/40 text-warning',
         iconSurface: 'bg-warning/10 text-warning ring-warning/20'
     };
 };
@@ -133,7 +137,7 @@ const ActivityEntry = ({ log, isOwnView }) => {
         || log.actor?.type === 'system';
 
     return (
-        <article className="group overflow-hidden rounded-2xl bg-base-100 transition-all duration-200 p-4">
+        <article className="group overflow-hidden rounded-2xl bg-card transition-all duration-200 p-4">
             <div className="flex flex-col items-start gap-2">
                 <div className='flex items-start w-full justify-between gap-2'>
                     <div className='flex items-center gap-2'>
@@ -146,13 +150,13 @@ const ActivityEntry = ({ log, isOwnView }) => {
                                 </p>
                             </div>
                             {sourceLabel && (
-                                <span className={`badge badge-sm ${meta.badge} badge-outline w-fit shrink-0 font-bold uppercase tracking-wide`}>
+                                <Badge variant="outline" className={`font-bold uppercase tracking-wide ${meta.badgeClass}`}>
                                     {sourceLabel}
-                                </span>
+                                </Badge>
                             )}
                         </div>
                     </div>
-                    <div className='px-2 py-1 text-xs rounded-md bg-base-300'>
+                    <div className='px-2 py-1 text-xs rounded-md bg-background'>
                         <p className="font-bold">{payload.numberOfMeals || 1}</p>
                     </div>
                 </div>
@@ -170,7 +174,7 @@ const ActivityEntry = ({ log, isOwnView }) => {
                                 </div>
                             </div>
                             {payload.trigger && (
-                                <div className="rounded-xl w-full bg-base-300/50 mt-2 p-2 transition-colors">
+                                <div className="rounded-xl w-full bg-background/50 mt-2 p-2 transition-colors">
                                     <p className="flex items-center gap-1.5 text-xs tracking-widest opacity-55">
                                         <Zap size={13} aria-hidden="true" />
                                         Trigger
@@ -180,13 +184,13 @@ const ActivityEntry = ({ log, isOwnView }) => {
                             )}
                         </div>
                     ) : (
-                        <pre className="mt-4 max-w-full max-h-40 overflow-auto rounded-xl bg-base-200 p-3 text-xs whitespace-pre-wrap wrap-break-words">
+                        <pre className="mt-4 max-w-full max-h-40 overflow-auto rounded-xl bg-muted p-3 text-xs whitespace-pre-wrap wrap-break-words">
                             {JSON.stringify(payload, null, 2)}
                         </pre>
                     )}
 
                     {hasActorOrTarget && (
-                        <div className="mt-4 flex flex-col gap-2 border-t border-base-200 pt-3 text-xs text-base-content/60 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
+                        <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3 text-xs text-foreground/60 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
                             {log.target?.name && (
                                 <span className="inline-flex min-w-0 items-start gap-1.5">
                                     <UserRound className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
@@ -324,7 +328,7 @@ const ActivityLog = ({ mode = 'user' }) => {
                             : 'Review your meal registration and deregistration history.'}
                     </p>
                 </div>
-                {isFetching && !logsLoading && <span className="loading loading-dots loading-md text-primary" aria-label="Refreshing logs" />}
+                {isFetching && !logsLoading && <Spinner className="size-4 text-primary" label="Refreshing logs" />}
             </div>
 
             <section className="mb-6 rounded-2xl p-2 sm:p-5">
@@ -333,34 +337,28 @@ const ActivityLog = ({ mode = 'user' }) => {
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-start gap-2">
                     {isManagerMode && (
-                        <div className="form-control w-full sm:w-60">
-                            <span className="label-text mb-2 text-xs font-black uppercase tracking-widest opacity-60">User</span>
-                            <select
-                                className="select border-0 w-full"
-                                value={selectedUserId}
-                                onChange={event => {
+                        <div className="w-full sm:w-60">
+                            <span className="mb-2 text-xs font-black uppercase tracking-widest opacity-60">User</span>
+                            <Select
+                                value={selectedUserId || 'all'}
+                                onValueChange={value => {
                                     setPage(1);
-                                    setSelectedUserId(event.target.value);
+                                    setSelectedUserId(value === 'all' ? '' : value);
                                 }}
                                 disabled={usersLoading}
                             >
-                                <option value="">{usersLoading ? 'Loading users...' : 'All users'}</option>
+                                <SelectTrigger className="w-full" aria-label="Filter by user">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">{usersLoading ? 'Loading users...' : 'All users'}</SelectItem>
                                 {(usersData || []).map(user => (
-                                    <option key={user._id} value={user._id}>
-                                        <div className='flex flex-col gap-1'>
-                                            <div className='text-xs'>
-                                                {user.name}
-                                            </div>
-                                            <div className='text-xs'>
-                                                {user.email || 'No email'}
-                                            </div>
-                                            <div className='text-xs'>
-                                                {user.room || ''}
-                                            </div>
-                                        </div>
-                                    </option>
+                                    <SelectItem key={user._id} value={user._id}>
+                                        {`${user.name} · ${user.room || 'No room'} · ${user.email || 'No email'}`}
+                                    </SelectItem>
                                 ))}
-                            </select>
+                                </SelectContent>
+                            </Select>
                         </div>
                     )}
                     <div
@@ -371,12 +369,12 @@ const ActivityLog = ({ mode = 'user' }) => {
                             { key: 'start', label: 'Start date', value: startDate, max: endDate, ref: startCalendarRef },
                             { key: 'end', label: 'End date', value: endDate, min: startDate, ref: endCalendarRef }
                         ].map(datePicker => (
-                            <div className="form-control" key={datePicker.key}>
-                                <span className="label-text mb-2 text-xs font-black uppercase tracking-widest opacity-60">{datePicker.label}</span>
+                            <div className="" key={datePicker.key}>
+                                <span className="mb-2 text-xs font-black uppercase tracking-widest opacity-60">{datePicker.label}</span>
                                 <div className="relative">
                                     <button
                                         type="button"
-                                        className="input border-0 flex h-10 w-full sm:w-fit items-center justify-start gap-3 text-left font-semibold"
+                                        className="flex h-10 w-full sm:w-fit items-center justify-start gap-3 rounded-md border border-border bg-background px-3 text-left font-semibold transition-colors hover:bg-muted"
                                         onClick={() => setCalendarOpen(current => current === datePicker.key ? null : datePicker.key)}
                                         aria-expanded={calendarOpen === datePicker.key}
                                         aria-haspopup="dialog"
@@ -385,7 +383,7 @@ const ActivityLog = ({ mode = 'user' }) => {
                                         <span className="truncate">{formatDateKey(datePicker.value)}</span>
                                     </button>
                                     {calendarOpen === datePicker.key && (
-                                        <div className="absolute left-0 top-full z-50 mt-2 w-full sm:w-80 max-w-[96vw] rounded-2xl bg-base-100 p-2 shadow-2xl">
+                                        <div className="absolute left-0 top-full z-50 mt-2 w-full sm:w-80 max-w-[96vw] rounded-2xl bg-card p-2 shadow-2xl">
                                             <calendar-date
                                                 ref={datePicker.ref}
                                                 months={1}
@@ -405,11 +403,11 @@ const ActivityLog = ({ mode = 'user' }) => {
                                                 </span>
                                                 <calendar-month></calendar-month>
                                             </calendar-date>
-                                            <div className="mt-3 flex items-center justify-between gap-2 border-t border-base-300 pt-3">
+                                            <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
                                                 <span className="text-xs font-semibold opacity-55">Choose a date</span>
-                                                <button type="button" className="btn btn-ghost btn-xs shrink-0 gap-1" onClick={resetDateRange}>
+                                                <Button type="button" variant="ghost" size="xs" className="shrink-0" onClick={resetDateRange}>
                                                     <RotateCcw size={13} /> Reset
-                                                </button>
+                                                </Button>
                                             </div>
                                         </div>
                                     )}
@@ -426,13 +424,13 @@ const ActivityLog = ({ mode = 'user' }) => {
             </section>
 
             {error ? (
-                <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center text-error">
+                <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-8 text-center text-destructive">
                     <CircleAlert className="mx-auto" size={32} />
                     <p className="mt-3 font-bold">{errorMessage}</p>
                 </div>
             ) : logsLoading ? (
                 <div className="space-y-3">
-                    {Array.from({ length: 5 }).map((_, index) => <div key={index} className="skeleton h-32 w-full rounded-2xl" />)}
+                    {Array.from({ length: 5 }).map((_, index) => <div key={index} className="animate-pulse bg-muted h-32 w-full rounded-2xl" />)}
                 </div>
             ) : logs.length === 0 ? (
                 <div className="rounded-2xl p-4 text-center">
@@ -448,23 +446,25 @@ const ActivityLog = ({ mode = 'user' }) => {
                         <p className="text-xs font-bold uppercase tracking-widest opacity-55">
                             {logsData.total} {logsData.total === 1 ? 'entry' : 'entries'} · Page {page} of {totalPages}
                         </p>
-                        <div className="join self-end sm:self-auto">
-                            <button
-                                className="btn btn-sm join-item"
+                        <div className="flex gap-2 self-end sm:self-auto">
+                            <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => setPage(current => current - 1)}
                                 disabled={page <= 1 || isFetching}
                                 aria-label="Previous page"
                             >
                                 <ChevronLeft size={16} /> Previous
-                            </button>
-                            <button
-                                className="btn btn-sm join-item"
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => setPage(current => current + 1)}
                                 disabled={page >= totalPages || isFetching}
                                 aria-label="Next page"
                             >
                                 Next <ChevronRight size={16} />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </>

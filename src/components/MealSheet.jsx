@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import React, { useState, useMemo } from 'react'
 import useAxiosSecure from '../hooks/useAxiosSecure';
 import { useQuery } from '@tanstack/react-query';
@@ -115,21 +116,21 @@ export const MealSheet = () => {
 
     const SkeletonRow = () => {
         return (
-            <tbody className='text-sm animate-pulse text-base-200/40'>
-                <tr className='h-15 group'>
-                    <td>
-                        <span className='h-12 py-2 px-6 bg-base-200/40 rounded-lg animate-pulse'></span>
-                    </td>
-                    <td>
-                        <span className='h-12 py-2 px-12 lg:px-20 text-left bg-base-200/40 rounded-lg animate-pulse'></span>
-                    </td>
-                    <td className='w-full h-15 flex gap-5 justify-center py-1 items-center'>
+            <TableBody className='text-sm animate-pulse text-muted-foreground/40'>
+                <TableRow className='h-15 group'>
+                    <TableCell>
+                        <span className='h-12 py-2 px-6 bg-muted/40 rounded-lg animate-pulse'></span>
+                    </TableCell>
+                    <TableCell>
+                        <span className='h-12 py-2 px-12 lg:px-20 text-left bg-muted/40 rounded-lg animate-pulse'></span>
+                    </TableCell>
+                    <TableCell className='w-full h-15 flex gap-5 justify-center py-1 items-center'>
                         <MealBox />
                         <MealBox />
                         <MealBox />
-                    </td>
-                </tr>
-            </tbody>
+                    </TableCell>
+                </TableRow>
+            </TableBody>
         )
     }
 
@@ -140,8 +141,8 @@ export const MealSheet = () => {
             <div
                 className={`w-7 h-7 rounded-md transition-all duration-500 border flex items-center justify-center font-bold text-lg ${reg
                     ? 'bg-primary border-primary text-white'
-                    : 'bg-base-200/50 border-base-300 text-transparent'
-                    } ${registrationsLoading && 'animate-wiggle border border-dashed border-primary bg-base-300'
+                    : 'bg-muted/50 border-border text-transparent'
+                    } ${registrationsLoading && 'animate-wiggle border border-dashed border-primary bg-background'
                     }`}
                 title={mealType}
             >
@@ -160,12 +161,12 @@ export const MealSheet = () => {
                             <Utensils className="text-primary" size={40} />
                             <div className='text-2xl sm:text-3xl min-w-60 font-black flex flex-col uppercase tracking-tight'>
                                 Daily Meal Sheet
-                                <p className='text-xs text-base-content/40 font-black uppercase transition-all tracking-tight'>
+                                <p className='text-xs text-foreground/40 font-black uppercase transition-all tracking-tight'>
                                     {format(day, 'EEEE, MMMM dd, yyyy')}
                                 </p>
                             </div>
                         </div>
-                        <ArrowRightLeft onClick={handleTomorrowToggle} className='text-primary hover:scale-105 cursor-pointer px-2 py-1 bg-base-200/50 rounded-lg' size={40} />
+                        <ArrowRightLeft onClick={handleTomorrowToggle} className='text-primary hover:scale-105 cursor-pointer px-2 py-1 bg-muted/50 rounded-lg' size={40} />
                     </div>
 
                     {/* Search Input */}
@@ -173,7 +174,7 @@ export const MealSheet = () => {
                         <input
                             type="text"
                             placeholder="Search by Name/Room.."
-                            className='input w-full bg-base-200/70 border-base-200 focus:input-primary tracking-tight h-10 text-sm'
+                            className='w-full bg-muted/70 border-border tracking-tight h-10 text-sm'
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -181,22 +182,22 @@ export const MealSheet = () => {
                 </div>
                 {/* Table and Footer */}
                 <div className='space-y-2'>
-                    <div className='overflow-x-auto h-95 md:h-screen grow border border-base-300 mask-b-from-98% mask-b-to-100%'>
-                        <table className='table table-sm'>
-                            <thead className='rounded top-0'>
-                                <tr className='text-base-content/70'>
-                                    <th className='font-black uppercase'>Room</th>
-                                    <th className='font-black uppercase'>Member</th>
-                                    <th className='py-2'>
-                                        <div className='flex  gap-7 items-center justify-center'>
+                    <div className='overflow-x-auto h-95 md:h-screen grow border border-border mask-b-from-98% mask-b-to-100%'>
+                        <Table>
+                            <TableHeader className='rounded top-0'>
+                                <TableRow className='text-foreground/70'>
+                                    <TableHead className='font-black uppercase'>Room</TableHead>
+                                    <TableHead className='font-black uppercase'>Member</TableHead>
+                                    <TableHead className='py-2'>
+                                        <div className='flex gap-7 items-center justify-center'>
                                             {/* Breakfast Column Header */}
                                             <div className="flex flex-col font-black justify-center items-center">
                                                 <span>{getMealShortLabel('morning')}</span>
                                                 {
                                                     registrationsLoading || usersLoading ? (
-                                                        <span className="h-6 w-6 bg-base-200/40 rounded-md p-1 animate-wiggle"></span>
+                                                        <span className="h-6 w-6 bg-muted/40 rounded-md p-1 animate-wiggle"></span>
                                                     ) : (
-                                                        <span className=" font-bold text-lg rounded-md">
+                                                        <span className="font-bold text-lg rounded-md">
                                                             <CountUp
                                                                 delay={0.5}
                                                                 duration={2}
@@ -211,9 +212,9 @@ export const MealSheet = () => {
                                                 <span>{getMealShortLabel('evening')}</span>
                                                 {
                                                     registrationsLoading || usersLoading ? (
-                                                        <span className="h-6 w-6 bg-base-200/40 rounded-md p-1 animate-wiggle"></span>
+                                                        <span className="h-6 w-6 bg-muted/40 rounded-md p-1 animate-wiggle"></span>
                                                     ) : (
-                                                        <span className=" font-bold text-lg rounded-md">
+                                                        <span className="font-bold text-lg rounded-md">
                                                             <CountUp
                                                                 delay={0.2}
                                                                 duration={2}
@@ -228,9 +229,9 @@ export const MealSheet = () => {
                                                 <span>{getMealShortLabel('night')}</span>
                                                 {
                                                     registrationsLoading || usersLoading ? (
-                                                        <span className="h-6 w-6 bg-base-200/40 rounded-md p-1 animate-wiggle"></span>
+                                                        <span className="h-6 w-6 bg-muted/40 rounded-md p-1 animate-wiggle"></span>
                                                     ) : (
-                                                        <span className=" font-bold text-lg rounded-md">
+                                                        <span className="font-bold text-lg rounded-md">
                                                             <CountUp
                                                                 delay={0}
                                                                 duration={2}
@@ -241,9 +242,9 @@ export const MealSheet = () => {
                                                 }
                                             </div>
                                         </div>
-                                    </th>
-                                </tr>
-                            </thead>
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
                             {
                                 // Loading skeleton for user list
                                 usersLoading ? (
@@ -275,49 +276,49 @@ export const MealSheet = () => {
                                                         className='group'
                                                         variants={mealSheetRowVariants}
                                                     >
-                                                        <td className='text-center'>
+                                                        <TableCell className='text-center'>
                                                             <span className='rounded text-xs tracking-tighter text-center'>
                                                                 {
                                                                     `${user.building.slice(0, 1).toUpperCase()}-${user.room}`
                                                                 }
                                                             </span>
-                                                        </td>
-                                                        <td>
-                                                            <div className='tracking-tight text-base-content/80 transition-colors'>
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <div className='tracking-tight text-foreground/80 transition-colors'>
                                                                 {user.name}
                                                             </div>
-                                                        </td>
-                                                        <td>
+                                                        </TableCell>
+                                                        <TableCell>
                                                             <div className='flex gap-4 justify-center py-1'>
                                                                 <MealBox userId={user._id} mealType='morning' />
                                                                 <MealBox userId={user._id} mealType='evening' />
                                                                 <MealBox userId={user._id} mealType='night' />
                                                             </div>
-                                                        </td>
+                                                        </TableCell>
                                                     </MotionTr>
                                                 ))
                                             ) : (
-                                                <tr>
-                                                    <td colSpan="3" className='text-center py-20'>
+                                                <TableRow>
+                                                    <TableCell colSpan="3" className='text-center py-20'>
                                                         <div className='flex flex-col items-center opacity-10'>
                                                             <UserSearch size={64} />
                                                             <p className='mt-2 font-black uppercase tracking-[0.2em]'>No results</p>
                                                         </div>
-                                                    </td>
-                                                </tr>
+                                                    </TableCell>
+                                                </TableRow>
                                             )}
                                     </MotionTbody>
                                 )
                             }
-                        </table>
+                        </Table>
                     </div>
-                    <div className='px-2 py-2 mx-3 flex justify-between items-center bg-base-200/70 border border-base-200 rounded-lg'>
+                    <div className='px-2 py-2 mx-3 flex justify-between items-center bg-muted/70 border border-border rounded-lg'>
                         <div className='flex gap-8'>
                             <div className='flex items-center gap-1.5 text-xs font-black uppercase'>
                                 <div className='w-2 h-2 rounded-full bg-primary'></div><span className='opacity-50'>Registered</span>
                             </div>
                             <div className='flex items-center gap-1.5 text-xs font-black uppercase'>
-                                <div className='w-2 h-2 rounded-full bg-base-300'></div><span className='opacity-50'>Off</span>
+                                <div className='w-2 h-2 rounded-full bg-background'></div><span className='opacity-50'>Off</span>
                             </div>
                         </div>
                         <span className='text-sm font-semibold opacity-40 uppercase tracking-widest'>

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { Check, UsersRound, X, Edit2, Trash2, XCircle } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
 import CountUp from 'react-countup';
 import { getMealLabel } from '../utils/mealTypes';
-
-const MotionDiv = motion.div;
+import { Button } from './ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
+import { Input } from './ui/input';
+import { Spinner } from './ui/spinner';
 
 const MealCard = ({
     schedule,
@@ -148,16 +149,12 @@ const MealCard = ({
 
     const displayMeals = isEditing ? editedSchedule.availableMeals : schedule.availableMeals;
     const scheduleDateKey = format(new Date(schedule.date), 'yyyy-MM-dd');
-    const deleteDialogId = mealToDelete
-        ? `meal-delete-dialog-${schedule._id || scheduleDateKey}-${mealToDelete}`
-        : null;
-
     return (
-        <div className={`group flex h-full min-h-140 flex-col overflow-hidden bg-base-100 rounded-2xl border transition-all duration-200 
-            ${isEditing ? 'border-primary shadow-2xl ring-1 ring-primary/20' : 'border-base-300'}`}>
+        <div className={`group flex h-full min-h-140 flex-col overflow-hidden bg-card rounded-2xl border transition-all duration-200
+            ${isEditing ? 'border-primary shadow-2xl ring-1 ring-primary/20' : 'border-border'}`}>
 
             {/* Top Header: Date and Actions */}
-            <div className='flex min-h-19 items-start justify-between p-4 border-b border-base-200 bg-base-50/30'>
+            <div className='flex min-h-19 items-start justify-between p-4 border-b border-border bg-muted/30'>
                 <div>
                     <div className='flex gap-2'>
                         <h2 className='font-bold text-base md:text-lg'>
@@ -166,12 +163,12 @@ const MealCard = ({
                         <button
                             disabled={isEditing}
                             onClick={handleDelete}
-                            className='text-error cursor-pointer rounded-full'
+                            className='text-destructive cursor-pointer rounded-full'
                         >
                             <Trash2 size={18} />
                         </button>
                     </div>
-                    <p className='text-xs font-medium uppercase tracking-wider text-base-content/50'>
+                    <p className='text-xs font-medium uppercase tracking-wider text-foreground/50'>
                         {format(new Date(schedule.date), 'EEEE')}
                     </p>
                 </div>
@@ -179,10 +176,10 @@ const MealCard = ({
                 <div className='flex gap-1'>
                     {isEditing ? (
                         <>
-                            <button onClick={handleCancel} className='hover:bg-base-200 cursor-pointer p-2 rounded-lg'>
+                            <button onClick={handleCancel} className='hover:bg-muted cursor-pointer p-2 rounded-lg'>
                                 Cancel
                             </button>
-                            <button onClick={handleSave} className='hover:bg-base-200 text-primary font-black cursor-pointer p-2 rounded-lg'>
+                            <button onClick={handleSave} className='hover:bg-muted text-primary font-black cursor-pointer p-2 rounded-lg'>
                                 Save
                             </button>
                         </>
@@ -190,7 +187,7 @@ const MealCard = ({
                         <button
                             disabled={isEditing}
                             onClick={() => setIsEditing(true)}
-                            className='hover:bg-base-300 border border-base-200 cursor-pointer p-2 rounded-lg'
+                            className='hover:bg-background border border-border cursor-pointer p-2 rounded-lg'
                         >
                             <Edit2 size={16} />
                         </button>
@@ -204,17 +201,17 @@ const MealCard = ({
                     <div
                         key={meal.mealType}
                         className={`relative flex min-h-32 flex-1 flex-col overflow-hidden rounded-xl border transition-all 
-                        ${meal?.isAvailable ? 'bg-primary/5 border-primary/20' : 'bg-base-200/50 border-transparent opacity-60'}`}
+                        ${meal?.isAvailable ? 'bg-primary/5 border-primary/20' : 'bg-muted/50 border-transparent opacity-60'}`}
                     >
                         <div className='p-3'>
                             <div className='flex justify-between text-sm items-center'>
                                 <div className='flex min-w-0 items-center gap-1'>
-                                    <span className={`font-bold uppercase tracking-widest ${meal?.isAvailable ? 'text-primary' : 'text-base-content/40'}`}>
+                                    <span className={`font-bold uppercase tracking-widest ${meal?.isAvailable ? 'text-primary' : 'text-foreground/40'}`}>
                                         {getMealLabel(meal.mealType)}
                                     </span>
                                     {meal?.isAvailable && (
                                         <span
-                                            className='inline-flex items-center gap-1 text-xs font-bold bg-base-100 px-2 py-1 drop-shadow-2xl rounded-lg text-base-content/60'
+                                            className='inline-flex items-center gap-1 text-xs font-bold bg-card px-2 py-1 drop-shadow-2xl rounded-lg text-foreground/60'
                                             aria-label={registrationsLoading
                                                 ? 'Loading registered meal count'
                                                 : registrationsError
@@ -223,7 +220,7 @@ const MealCard = ({
                                         >
                                             <UsersRound size={14} aria-hidden='true' />
                                             {registrationsLoading ? (
-                                                <span className='skeleton h-3 w-4' aria-hidden='true' />
+                                                <span className='animate-pulse bg-muted h-3 w-4' aria-hidden='true' />
                                             ) : registrationsError ? (
                                                 <span aria-label='Registration count unavailable'>-</span>
                                             ) : (
@@ -240,7 +237,7 @@ const MealCard = ({
                                     <div className='flex items-end gap-1'>
                                         {/* <Gauge size={16}/> */}
                                         x
-                                        <span className='font-black '>
+                                        <span className='font-black'>
                                             {meal?.weight}
                                         </span>
 
@@ -252,10 +249,10 @@ const MealCard = ({
                                         title='Restore meal'
                                         disabled={pendingMealType === meal.mealType}
                                         onClick={() => handleMealRestore(meal.mealType)}
-                                        className='font-black hover:text-success p-2 bg-base-100 drop-shadow-2xl rounded-lg cursor-pointer'
+                                        className='font-black hover:text-success p-2 bg-card drop-shadow-2xl rounded-lg cursor-pointer'
                                     >
                                         {pendingMealType === meal.mealType ? (
-                                            <span className='loading loading-spinner loading-xs' />
+                                            <Spinner className='size-4' label="Restoring meal" />
                                         ) : (
                                                 <span>Add</span>
                                         )}
@@ -267,21 +264,21 @@ const MealCard = ({
                                 <div className='space-y-2 mt-2'>
                                     {isEditing ? (
                                         <div className="flex flex-col gap-2">
-                                            <input
+                                            <Input
                                                 type="text"
                                                 placeholder="Menu details..."
                                                 value={meal.menu || ''}
                                                 onChange={(e) => handleMenuChange(meal.mealType, e.target.value)}
-                                                className='input h-9 w-full focus:input-primary'
+                                                className='h-9 w-full'
                                             />
                                             <div className="flex w-full items-center gap-2">
-                                                <span className="text-sm font-bold text-base-content/40 uppercase">Weight:</span>
-                                                <input
+                                                <span className="text-sm font-bold text-foreground/40 uppercase">Weight:</span>
+                                            <Input
                                                     type="number"
                                                     step="0.1"
                                                     value={meal.weight || 1}
                                                     onChange={(e) => handleWeightChange(meal.mealType, e.target.value)}
-                                                    className='input h-9 w-24'
+                                                    className='h-9 w-24'
                                                 />
                                                 <button
                                                     type='button'
@@ -289,26 +286,26 @@ const MealCard = ({
                                                     title='Delete meal'
                                                     disabled={pendingMealType === meal.mealType}
                                                     onClick={() => handleMealDelete(meal.mealType)}
-                                                    className='ml-auto text-error cursor-pointer'
+                                                    className='ml-auto text-destructive cursor-pointer'
                                                 >
                                                     {pendingMealType === meal.mealType ? (
-                                                        <span className='loading loading-spinner loading-xs' />
+                                                        <Spinner className='size-4' label="Updating meal" />
                                                     ) : (
-                                                        <span className='p-2 text-error font-bold bg-base-100 drop-shadow-2xl rounded-lg'>Delete</span>
+                                                        <span className='p-2 text-destructive font-bold bg-card drop-shadow-2xl rounded-lg'>Delete</span>
                                                     )}
                                                 </button>
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className='text-center text-base-content/80 bangla-text'>
-                                            {meal.menu || <span className="text-base-content/30 italic py-2">মেন্যু পেন্ডিং</span>}
+                                        <div className='text-center text-foreground/80 bangla-text'>
+                                            {meal.menu || <span className="text-foreground/30 italic py-2">মেন্যু পেন্ডিং</span>}
                                         </div>
                                     )}
                                 </div>
                             ) : (
                                 <div className='flex items-center gap-2 py-1'>
-                                    <XCircle size={14} className="text-base-content/30" />
-                                    <span className='text-xs font-medium text-base-content/40 italic'>Unavailable</span>
+                                    <XCircle size={14} className="text-foreground/30" />
+                                    <span className='text-xs font-medium text-foreground/40 italic'>Unavailable</span>
                                 </div>
                             )}
                         </div>
@@ -316,60 +313,24 @@ const MealCard = ({
                 ))}
             </div>
 
-            <AnimatePresence>
-                {mealToDelete && (
-                    <MotionDiv
-                        className='fixed inset-0 z-50 flex items-center justify-center p-4'
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                    // transition={{ duration: 0.1, ease: 'easeOut' }}
-                    >
-                        <button
-                            type='button'
-                            aria-label='Close delete confirmation'
-                            className='absolute inset-0 bg-base-content/20'
-                            onClick={() => setMealToDelete(null)}
-                        />
-                        <MotionDiv
-                            role='dialog'
-                            aria-modal='true'
-                            aria-labelledby={`${deleteDialogId}-title`}
-                            aria-describedby={`${deleteDialogId}-description`}
-                            className='relative w-80 flex flex-col gap-4 bg-base-100 drop-shadow-2xl p-4 rounded-2xl'
-                            initial={{ opacity: 0, y: 100 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 30, scale: 0.98 }}
-                        // transition={{ duration: 0.18, ease: 'easeOut' }}
-                        >
-                            <div className='space-y-2'>
-                                <p id={`${deleteDialogId}-title`} className='font-bold'>
-                                    Disabling this meal will also <span className='font-black text-error'>Delete all Registrations</span>
-                                </p>
-                                <p id={`${deleteDialogId}-description`} className='text-sm text-base-content/80'>
-                                    Are you sure you want to continue?
-                                </p>
-                            </div>
-                            <div className='flex justify-end gap-2 items-center'>
-                                <button
-                                    type='button'
-                                    className='btn btn-sm btn-ghost'
-                                    onClick={() => setMealToDelete(null)}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type='button'
-                                    className='btn btn-sm btn-error shadow-none text-base-100'
-                                    onClick={handleConfirmMealDelete}
-                                >
-                                    Delete meal
-                                </button>
-                            </div>
-                        </MotionDiv>
-                    </MotionDiv>
-                )}
-            </AnimatePresence>
+            <Dialog open={Boolean(mealToDelete)} onOpenChange={(open) => !open && setMealToDelete(null)}>
+                <DialogContent className="max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Disabling this meal will also <span className="text-destructive">delete all registrations</span>.
+                        </DialogTitle>
+                        <DialogDescription>Are you sure you want to continue?</DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => setMealToDelete(null)}>
+                            Cancel
+                        </Button>
+                        <Button type="button" variant="destructive" onClick={handleConfirmMealDelete}>
+                            Delete meal
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 };

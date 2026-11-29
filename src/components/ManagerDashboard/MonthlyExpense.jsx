@@ -1,10 +1,16 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { useState } from 'react';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { format } from 'date-fns';
-import { motion, AnimatePresence } from 'motion/react';
 import { LockKeyhole, PlusCircle, TrendingDown } from 'lucide-react';
 import useAxiosSecure from '../../hooks/useAxiosSecure';
 import toast from 'react-hot-toast';
+import { Button } from '../ui/button';
+import { Spinner } from '../ui/spinner';
+import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
 
 const currency = (value) => `Tk ${Number(value || 0).toLocaleString(undefined, {
     maximumFractionDigits: 2
@@ -12,20 +18,20 @@ const currency = (value) => `Tk ${Number(value || 0).toLocaleString(undefined, {
 
 const CategorySkeleton = () => (
     <div className='flex justify-between py-3 animate-pulse'>
-        <div className='skeleton h-4 w-20'></div>
-        <div className='skeleton h-4 w-14'></div>
+        <div className='animate-pulse bg-muted h-4 w-20'></div>
+        <div className='animate-pulse bg-muted h-4 w-14'></div>
     </div>
 );
 
 const ExpenseRowSkeleton = () => (
-    <tr>
-        <td><div className='skeleton h-3 w-12'></div></td>
-        <td><div className='skeleton h-3 w-16'></div></td>
-        <td><div className='skeleton h-3 w-14 ml-auto'></div></td>
-        <td><div className='skeleton h-3 w-14'></div></td>
-        <td><div className='skeleton h-3 w-28'></div></td>
-        <td><div className='skeleton h-7 w-16 ml-auto'></div></td>
-    </tr>
+    <TableRow>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-12'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-16'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-14 ml-auto'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-14'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-28'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-7 w-16 ml-auto'></div></TableCell>
+    </TableRow>
 );
 
 const MonthlyExpense = ({ expensesData, expensesByCategory, monthFinalized, refetchExpenses, isLoading, isRefreshing }) => {
@@ -117,18 +123,18 @@ const MonthlyExpense = ({ expensesData, expensesByCategory, monthFinalized, refe
 
     const showDeletePopup = (expenseId) => {
         toast.custom((t) => (
-            <div className='flex flex-col gap-4 bg-base-100 drop-shadow-2xl p-4 rounded-2xl'>
+            <div className='flex flex-col gap-4 bg-card drop-shadow-2xl p-4 rounded-2xl'>
                 <p className='text-center'>Delete this expense?</p>
                 <div className='flex justify-between gap-2 items-center'>
-                    <button className='btn btn-sm btn-ghost' onClick={() => toast.dismiss(t.id)}>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => toast.dismiss(t.id)}>
                         Cancel
-                    </button>
-                    <button className='btn btn-sm text-error-content btn-error' onClick={async () => {
+                    </Button>
+                    <Button type="button" variant="destructive" size="sm" onClick={async () => {
                         toast.dismiss(t.id);
                         await handleDeleteExpense(expenseId);
                     }}>
                         Delete
-                    </button>
+                    </Button>
                 </div>
             </div>
         ), { duration: 6000 }, { style: { padding: '0px' } });
@@ -136,187 +142,154 @@ const MonthlyExpense = ({ expensesData, expensesByCategory, monthFinalized, refe
 
     return (
         <div className='flex flex-col gap-5'>
-            <section className='rounded-lg border border-base-300 px-4 py-3'>
+            <section className='rounded-lg border border-border px-4 py-3'>
                 <div className='pb-2'>
                     <h2 className='text-sm font-bold tracking-tight'>Expenses by Category</h2>
-                    <p className='text-xs text-base-content/50 mt-0.5'>Live category totals for this month.</p>
+                    <p className='text-xs text-foreground/50 mt-0.5'>Live category totals for this month.</p>
                 </div>
-                <div className='divide-y divide-base-300'>
+                <div className='divide-y divide-border'>
                     {isLoading ? (
                         Array.from({ length: 4 }).map((_, index) => <CategorySkeleton key={index} />)
                     ) : Object.entries(expensesByCategory).length ? Object.entries(expensesByCategory).map(([category, amount]) => (
                         <div key={category} className='flex items-center justify-between gap-4 py-3'>
-                            <div className='flex items-center gap-3 text-base-content/60'>
+                            <div className='flex items-center gap-3 text-foreground/60'>
                                 <TrendingDown size={18} />
                                 <span className='text-sm capitalize'>{category}</span>
                             </div>
-                            <span className='text-sm font-semibold text-error'>{currency(amount)}</span>
+                            <span className='text-sm font-semibold text-destructive'>{currency(amount)}</span>
                         </div>
                     )) : (
-                        <p className='py-3 text-sm text-base-content/50'>No expenses recorded.</p>
+                        <p className='py-3 text-sm text-foreground/50'>No expenses recorded.</p>
                     )}
                 </div>
             </section>
 
-            <section className='rounded-lg border border-base-300 px-4 py-3'>
+            <section className='rounded-lg border border-border px-4 py-3'>
                 <div className='flex items-start justify-between gap-3 pb-3'>
                     <div>
                         <div className='flex items-center gap-3'>
                             <h2 className='text-sm font-bold tracking-tight'>Expense Log</h2>
                             {isRefreshing && !isLoading && (
-                                <span className='flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-base-content/40'>
-                                    <span className='loading loading-spinner loading-xs text-primary'></span>
+                                <span className='flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-foreground/40'>
+                                    <Spinner className='size-3 text-primary' />
                                     Updating
                                 </span>
                             )}
                         </div>
-                        <p className='text-xs text-base-content/50 mt-0.5'>Add and review individual expense records.</p>
+                        <p className='text-xs text-foreground/50 mt-0.5'>Add and review individual expense records.</p>
                     </div>
-                    <motion.button
+                    <Button
+                        type="button"
                         onClick={() => openExpenseModal()}
                         disabled={monthFinalized || isLoading}
-                        className='btn btn-primary btn-sm'
+                        size="sm"
                     >
                         {monthFinalized ? <LockKeyhole size={16} /> : <PlusCircle size={16} />}
                         Expense
-                    </motion.button>
+                    </Button>
                 </div>
 
                 <div className='overflow-x-auto'>
-                    <table className='table table-sm'>
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Category</th>
-                                <th className='text-right'>Amount</th>
-                                <th>Person</th>
-                                <th>Description</th>
-                                <th className='text-right'>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Category</TableHead>
+                                <TableHead className='text-right'>Amount</TableHead>
+                                <TableHead>Person</TableHead>
+                                <TableHead>Description</TableHead>
+                                <TableHead className='text-right'>Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
                             {isLoading ? (
                                 Array.from({ length: 6 }).map((_, index) => <ExpenseRowSkeleton key={index} />)
                             ) : expensesData?.length ? expensesData.map((expense) => (
-                                <tr key={expense._id}>
-                                    <td>{format(new Date(expense.date), 'dd MMM')}</td>
-                                    <td className='capitalize'>{expense.category}</td>
-                                    <td className='text-right font-medium text-error'>{currency(expense.amount)}</td>
-                                    <td className='text-xs'>{expense.person || '-'}</td>
-                                    <td className='text-xs'>{expense.description || '-'}</td>
-                                    <td>
+                                <TableRow key={expense._id}>
+                                    <TableCell>{format(new Date(expense.date), 'dd MMM')}</TableCell>
+                                    <TableCell className='capitalize'>{expense.category}</TableCell>
+                                    <TableCell className='text-right font-medium text-destructive'>{currency(expense.amount)}</TableCell>
+                                    <TableCell className='text-xs'>{expense.person || '-'}</TableCell>
+                                    <TableCell className='text-xs'>{expense.description || '-'}</TableCell>
+                                    <TableCell>
                                         <div className='flex justify-end gap-1'>
-                                            <button onClick={() => openExpenseModal(expense)} className='btn btn-xs btn-ghost'>
+                                            <Button type="button" variant="ghost" size="xs" onClick={() => openExpenseModal(expense)}>
                                                 <FiEdit2 />
-                                            </button>
-                                            <button onClick={() => showDeletePopup(expense._id)} className='btn btn-xs btn-ghost text-error'>
+                                            </Button>
+                                            <Button type="button" variant="ghost" size="xs" className="text-destructive" onClick={() => showDeletePopup(expense._id)}>
                                                 <FiTrash2 />
-                                            </button>
+                                            </Button>
                                         </div>
-                                    </td>
-                                </tr>
+                                    </TableCell>
+                                </TableRow>
                             )) : (
-                                <tr>
-                                    <td colSpan={6} className='text-center text-base-content/50 py-6'>No expenses recorded</td>
-                                </tr>
+                                <TableRow>
+                                    <TableCell colSpan={6} className='text-center text-foreground/50 py-6'>No expenses recorded</TableCell>
+                                </TableRow>
                             )}
-                        </tbody>
-                    </table>
+                        </TableBody>
+                    </Table>
                 </div>
             </section>
 
-            <AnimatePresence>
-                {showExpenseModal && (
-                    <div className="modal modal-open">
-                        <motion.div
-                            layout
-                            initial={{ filter: 'blur(20px)', y: 100 }}
-                            animate={{ filter: 'none', y: 0, opacity: 1 }}
-                            exit={{ filter: 'blur(20px)', y: 20, opacity: 0 }}
-                            className="modal-box w-[94vw] mx-auto"
-                        >
-                            <h3 className="font-bold text-lg mb-4">
-                                {editingExpense ? 'Edit Expense' : 'Add Expense'}
-                            </h3>
+            <Dialog open={showExpenseModal} onOpenChange={setShowExpenseModal}>
+                <DialogContent className="max-w-xl">
+                    <DialogHeader>
+                        <DialogTitle>{editingExpense ? 'Edit Expense' : 'Add Expense'}</DialogTitle>
+                        <DialogDescription>Enter the expense details for this month.</DialogDescription>
+                    </DialogHeader>
 
-                            <div className='flex flex-col gap-3'>
-                                <div>
-                                    <label className='label'>Date</label>
-                                    <input
-                                        type="date"
-                                        value={expenseData.date}
-                                        onChange={(e) => setExpenseData({ ...expenseData, date: e.target.value })}
-                                        className='input input-bordered w-full'
-                                    />
-                                </div>
+                    <div className="flex flex-col gap-3">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Date</label>
+                            <Input type="date" value={expenseData.date} onChange={(event) => setExpenseData({ ...expenseData, date: event.target.value })} />
+                        </div>
 
-                                <div>
-                                    <label className='label'>Category</label>
-                                    <select
-                                        value={expenseData.category}
-                                        onChange={(e) => setExpenseData({ ...expenseData, category: e.target.value })}
-                                        className='select select-bordered w-full'
-                                    >
-                                        <option value="bazar">Bazar</option>
-                                        <option value="gas">Gas</option>
-                                        <option value="transport">Transport</option>
-                                        <option value="other">Other</option>
-                                    </select>
-                                </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Category</label>
+                            <Select value={expenseData.category} onValueChange={(category) => setExpenseData({ ...expenseData, category })}>
+                                <SelectTrigger className="w-full"><SelectValue placeholder="Select category" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="bazar">Bazar</SelectItem>
+                                    <SelectItem value="gas">Gas</SelectItem>
+                                    <SelectItem value="transport">Transport</SelectItem>
+                                    <SelectItem value="other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                                <div>
-                                    <label className='label'>Amount (Tk)</label>
-                                    <input
-                                        type="number"
-                                        value={expenseData.amount}
-                                        onChange={(e) => setExpenseData({ ...expenseData, amount: parseFloat(e.target.value) })}
-                                        className='input input-bordered w-full'
-                                        placeholder='Enter amount'
-                                    />
-                                </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Amount (Tk)</label>
+                            <Input type="number" value={expenseData.amount} onChange={(event) => setExpenseData({ ...expenseData, amount: parseFloat(event.target.value) })} placeholder="Enter amount" />
+                        </div>
 
-                                <div>
-                                    <label className='label'>Associated Person</label>
-                                    <select
-                                        value={expenseData.person}
-                                        onChange={(e) => setExpenseData({ ...expenseData, person: e.target.value })}
-                                        className='select select-bordered w-full'
-                                    >
-                                        <option value="">Select Person</option>
-                                        <option value="jakir">Jakir</option>
-                                        <option value="sohan">Sohan</option>
-                                        <option value="kawsar">Kawsar</option>
-                                        <option value="sifat">Sifat</option>
-                                        <option value="rashed">Rashed</option>
-                                        <option value="hamid">Hamid</option>
-                                    </select>
-                                </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Associated Person</label>
+                            <Select value={expenseData.person} onValueChange={(person) => setExpenseData({ ...expenseData, person })}>
+                                <SelectTrigger className="w-full"><SelectValue placeholder="Select person" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="jakir">Jakir</SelectItem>
+                                    <SelectItem value="sohan">Sohan</SelectItem>
+                                    <SelectItem value="kawsar">Kawsar</SelectItem>
+                                    <SelectItem value="sifat">Sifat</SelectItem>
+                                    <SelectItem value="rashed">Rashed</SelectItem>
+                                    <SelectItem value="hamid">Hamid</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                                <div>
-                                    <label className='label'>Description (Optional)</label>
-                                    <textarea
-                                        value={expenseData.description}
-                                        onChange={(e) => setExpenseData({ ...expenseData, description: e.target.value })}
-                                        className='textarea textarea-bordered w-full'
-                                        placeholder='Add description'
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="modal-action">
-                                <button onClick={handleExpenseSubmit} className='btn btn-primary'>
-                                    {editingExpense ? 'Update' : 'Add'} Expense
-                                </button>
-                                <button onClick={() => setShowExpenseModal(false)} className='btn'>
-                                    Cancel
-                                </button>
-                            </div>
-                        </motion.div>
-
-                        <div className="modal-backdrop" onClick={() => setShowExpenseModal(false)}></div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Description (Optional)</label>
+                            <Textarea value={expenseData.description} onChange={(event) => setExpenseData({ ...expenseData, description: event.target.value })} placeholder="Add description" />
+                        </div>
                     </div>
-                )}
-            </AnimatePresence>
+
+                    <DialogFooter>
+                        <Button type="button" onClick={handleExpenseSubmit}>{editingExpense ? 'Update' : 'Add'} Expense</Button>
+                        <Button type="button" variant="outline" onClick={() => setShowExpenseModal(false)}>Cancel</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 };

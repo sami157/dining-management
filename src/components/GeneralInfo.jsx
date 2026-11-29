@@ -2,6 +2,8 @@ import { Phone } from 'lucide-react';
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { getMealLabel } from '../utils/mealTypes';
+import { Skeleton } from './ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
 const MotionDiv = motion.div;
 
@@ -54,23 +56,19 @@ const managerItemVariants = {
 };
 
 const MealDeadlineSkeleton = () => (
-    <div className="tabs tabs-box p-2">
-        <p className="skeleton skeleton-text h-10 w-full text-sm font-bold flex items-center justify-center">
-            Loading
-        </p>
-        <p className="skeleton skeleton-text h-14 w-full text-sm font-medium flex items-center justify-center mt-2">
-            Loading
-        </p>
+    <div className="space-y-2 rounded-xl border border-border bg-muted p-3">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-14 w-full" />
     </div>
 );
 
 const GeneralInfo = ({ managerList, isLoading }) => {
     return (
         <MotionDiv layout className="p-2 overflow-hidden">
-            <h2 className="text-3xl py-4 font-black tracking-tight uppercase text-base-content">Managers</h2>
+            <h2 className="text-3xl py-4 font-black tracking-tight uppercase text-foreground">Managers</h2>
             <MotionDiv
                 layout
-                className="flex flex-col gap-4 bg-base-200 p-4 rounded-xl overflow-hidden"
+                className="flex flex-col gap-4 bg-muted p-4 rounded-xl overflow-hidden"
                 aria-label={isLoading ? 'Loading managers' : undefined}
             >
                 <AnimatePresence mode="wait" initial={false}>
@@ -92,12 +90,12 @@ const GeneralInfo = ({ managerList, isLoading }) => {
                                     <div className="flex gap-4 items-center">
                                         <div className='flex flex-col'>
                                             <div>
-                                                <h3 className="uppercase font-black tracking-tight text-base-content/60">
+                                                <h3 className="uppercase font-black tracking-tight text-foreground/60">
                                                     {manager.name}
                                                 </h3>
                                             </div>
 
-                                            <div className="text-sm flex items-center gap-0.5 text-base-content/50">
+                                            <div className="text-sm flex items-center gap-0.5 text-foreground/50">
                                                 <span><Phone size={16} /></span>
                                                 <span className="font-medium text-center"></span> {manager.mobile}
                                             </div>
@@ -122,7 +120,7 @@ const GeneralInfo = ({ managerList, isLoading }) => {
                 </AnimatePresence>
             </MotionDiv>
 
-            <h2 className="text-3xl tracking-tighter py-4 font-black uppercase text-base-content">Meal Deadlines</h2>
+            <h2 className="text-3xl tracking-tighter py-4 font-black uppercase text-foreground">Meal Deadlines</h2>
             {/* name of each tab group should be unique */}
             <AnimatePresence mode="wait" initial={false}>
                 {isLoading ? (
@@ -145,16 +143,16 @@ const GeneralInfo = ({ managerList, isLoading }) => {
                         animate="visible"
                         exit="exit"
                     >
-                        <div className="tabs tabs-box rounded-2xl p-2">
-                            <input type="radio" name="my_tabs_6" className="tab font-bold" aria-label={getMealLabel('morning')} defaultChecked/>
-                            <div className="tab-content bg-base-100 border-base-200 p-4 mt-2">Previous Day 10 PM</div>
-
-                            <input type="radio" name="my_tabs_6" className="tab font-bold" aria-label={getMealLabel('evening')} />
-                            <div className="tab-content bg-base-100 border-base-200 p-4 mt-2">Same Day 8 AM</div>
-
-                            <input type="radio" name="my_tabs_6" className="tab font-bold" aria-label={getMealLabel('night')} />
-                            <div className="tab-content bg-base-100 border-base-200 p-4 mt-2">Same Day 2 PM</div>
-                        </div>
+                        <Tabs defaultValue="morning" className="w-full rounded-2xl bg-muted p-2">
+                            <TabsList className="grid w-full grid-cols-3">
+                                <TabsTrigger value="morning">{getMealLabel('morning')}</TabsTrigger>
+                                <TabsTrigger value="evening">{getMealLabel('evening')}</TabsTrigger>
+                                <TabsTrigger value="night">{getMealLabel('night')}</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="morning" className="rounded-lg border border-border bg-card p-4">Previous Day 10 PM</TabsContent>
+                            <TabsContent value="evening" className="rounded-lg border border-border bg-card p-4">Same Day 8 AM</TabsContent>
+                            <TabsContent value="night" className="rounded-lg border border-border bg-card p-4">Same Day 2 PM</TabsContent>
+                        </Tabs>
                     </MotionDiv>
                 )}
             </AnimatePresence>

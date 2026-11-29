@@ -1,12 +1,9 @@
-import React from 'react'
+import { Spinner } from './ui/spinner';
 
-const Loading = () => {
-  return (
-    <div className="flex justify-center items-center h-screen">
-      {/* <span className="loading loading-ring loading-lg scale-400 text-primary"></span> */}
-      <span className="skeleton skeleton-text text-xl md:text-4xl font-black uppercase">Loading....</span>
-    </div>
-  )
-}
+const Loading = () => (
+  <div className="flex min-h-64 items-center justify-center" role="status" aria-label="Loading page">
+    <Spinner className="size-8 text-primary" />
+  </div>
+);
 
-export default Loading
+export default Loading;

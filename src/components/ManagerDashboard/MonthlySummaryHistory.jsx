@@ -8,11 +8,11 @@ const currency = (value) => `Tk ${Number(value || 0).toLocaleString(undefined, {
 const SummaryRow = ({ label, value, icon, status }) => {
     return (
         <div className="flex items-center justify-between gap-4 py-3">
-            <div className="flex items-center gap-3 min-w-0 text-base-content/60">
+            <div className="flex items-center gap-3 min-w-0 text-foreground/60">
                 {React.createElement(icon, { size: 18 })}
                 <span className="text-sm font-medium truncate">{label}</span>
             </div>
-            <p className={`text-sm font-semibold text-right ${status === 'positive' ? 'text-success' : status === 'negative' ? 'text-error' : 'text-base-content'}`}>
+            <p className={`text-sm font-semibold text-right ${status === 'positive' ? 'text-success' : status === 'negative' ? 'text-destructive' : 'text-foreground'}`}>
                 {value}
             </p>
         </div>
@@ -22,10 +22,10 @@ const SummaryRow = ({ label, value, icon, status }) => {
 const SummaryRowSkeleton = () => (
     <div className="flex items-center justify-between gap-4 py-3 animate-pulse">
         <div className="flex items-center gap-3">
-            <div className="skeleton h-5 w-5 rounded-full" />
-            <div className="skeleton h-4 w-32" />
+            <div className="animate-pulse bg-muted h-5 w-5 rounded-full" />
+            <div className="animate-pulse bg-muted h-4 w-32" />
         </div>
-        <div className="skeleton h-4 w-20" />
+        <div className="animate-pulse bg-muted h-4 w-20" />
     </div>
 );
 
@@ -64,12 +64,12 @@ export const MonthlySummaryHistory = ({ totalExpenses, depositsData, finalizatio
     const finalizedAt = pickFirstValue(finalizationData, ['finalizedAt', 'finalizedDate', 'createdAt']);
 
     return (
-        <section className="rounded-lg border border-base-300 px-4 py-3">
+        <section className="rounded-lg border border-border px-4 py-3">
             <div className="pb-2">
                 <h2 className="text-sm font-bold tracking-tight">Monthly Summary</h2>
-                <p className="text-xs text-base-content/50 mt-0.5">Finalized report totals for the selected month.</p>
+                <p className="text-xs text-foreground/50 mt-0.5">Finalized report totals for the selected month.</p>
             </div>
-            <div className="divide-y divide-base-300">
+            <div className="divide-y divide-border">
                 {isLoading ? (
                     Array.from({ length: 10 }).map((_, index) => <SummaryRowSkeleton key={index} />)
                 ) : (

@@ -1,43 +1,47 @@
 import { useMemo, useState } from 'react'
 import { format } from 'date-fns';
 import { FiTrash2 } from 'react-icons/fi';
-import { motion as Motion, AnimatePresence } from "motion/react"
 import { IoIosAddCircle } from "react-icons/io";
 import { LockKeyhole, UserSearch } from 'lucide-react';
 import useAxiosSecure from '../../hooks/useAxiosSecure';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-
-
+import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Input } from '../ui/input';
+import { Spinner } from '../ui/spinner';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
+import { Textarea } from '../ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 const MemberRowSkeleton = () => (
-    <tr>
-        <td>
+    <TableRow>
+        <TableCell>
             <div className='flex flex-col gap-2'>
-                <div className='skeleton h-4 w-32'></div>
-                <div className='skeleton h-3 w-16'></div>
+                <div className='animate-pulse bg-muted h-4 w-32'></div>
+                <div className='animate-pulse bg-muted h-3 w-16'></div>
             </div>
-        </td>
-        <td className='text-center'>
-            <div className='skeleton h-4 w-20 mx-auto'></div>
-        </td>
-        <td className='text-center'>
-            <div className='skeleton h-4 w-20 mx-auto'></div>
-        </td>
-        <td>
-            <div className='skeleton h-9 w-24 rounded-full mx-auto'></div>
-        </td>
-    </tr>
+        </TableCell>
+        <TableCell className='text-center'>
+            <div className='animate-pulse bg-muted h-4 w-20 mx-auto'></div>
+        </TableCell>
+        <TableCell className='text-center'>
+            <div className='animate-pulse bg-muted h-4 w-20 mx-auto'></div>
+        </TableCell>
+        <TableCell>
+            <div className='animate-pulse bg-muted h-9 w-24 rounded-full mx-auto'></div>
+        </TableCell>
+    </TableRow>
 );
 
 const DepositRowSkeleton = () => (
-    <tr>
-        <td><div className='skeleton h-3 w-12'></div></td>
-        <td><div className='skeleton h-3 w-24'></div></td>
-        <td><div className='skeleton h-3 w-16'></div></td>
-        <td><div className='skeleton h-3 w-28'></div></td>
-        <td><div className='skeleton h-7 w-7 rounded-full'></div></td>
-    </tr>
+    <TableRow>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-12'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-24'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-16'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-3 w-28'></div></TableCell>
+        <TableCell><div className='animate-pulse bg-muted h-7 w-7 rounded-full'></div></TableCell>
+    </TableRow>
 );
 
 const depositMonthOptions = [
@@ -239,17 +243,17 @@ const MemberInfoTable = ({ usersData, depositsData, balancesData, finalizationDa
                 <div className='flex items-center justify-between gap-3 mb-4'>
                     <h2 className='text-xl font-semibold'>Member Information</h2>
                     {isRefreshing && !isLoading && (
-                        <span className='flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-base-content/40'>
-                            <span className='loading loading-spinner loading-xs text-primary'></span>
+                        <span className='flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-foreground/40'>
+                            <Spinner className='size-4' label='Updating member data' />
                             Updating
                         </span>
                     )}
                 </div>
                 <div className='mb-4 flex flex-col md:flex-row gap-3 items-center md:justify-between'>
-                    <input
+                    <Input
                         type="text"
                         placeholder="Search by Name/Room.."
-                        className='input w-full sm:max-w-sm bg-base-200/70 border-base-200 focus:input-primary tracking-tight h-10 text-sm'
+                        className='w-full sm:max-w-sm bg-muted/70 tracking-tight h-10 text-sm'
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -259,16 +263,16 @@ const MemberInfoTable = ({ usersData, depositsData, balancesData, finalizationDa
                 </div>
 
                 <div className='overflow-auto max-h-screen'>
-                    <table className='table table-sm'>
-                        <thead className='sticky bg-base-300/50 backdrop-blur-2xl top-0 z-10'>
-                            <tr>
-                                <th>Member</th>
-                                <th className='text-center'>Balance</th>
-                                <th className='text-center'>Deposit</th>
-                                <th className='text-center'>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <Table>
+                        <TableHeader className='sticky bg-background/50 backdrop-blur-2xl top-0 z-10'>
+                            <TableRow>
+                                <TableHead>Member</TableHead>
+                                <TableHead className='text-center'>Balance</TableHead>
+                                <TableHead className='text-center'>Deposit</TableHead>
+                                <TableHead className='text-center'>Action</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
                             {isLoading ? (
                                 Array.from({ length: 8 }).map((_, index) => (
                                     <MemberRowSkeleton key={index} />
@@ -282,44 +286,45 @@ const MemberInfoTable = ({ usersData, depositsData, balancesData, finalizationDa
                                     : userDeposits.reduce((sum, d) => sum + d.amount, 0);
 
                                 return (
-                                    <tr key={user._id}>
-                                        <td>
+                                    <TableRow key={user._id}>
+                                        <TableCell>
                                             <div className='flex flex-col'>
                                                 <span className='font-medium'>{user.name}</span>
-                                                <span className='text-xs text-base-content/60'>{user.room}</span>
+                                                <span className='text-xs text-foreground/60'>{user.room}</span>
                                             </div>
-                                        </td>
-                                        <td className='text-center'>
-                                            <span className={`font-bold ${getUserBalance(user._id) < 0 ? 'text-error' : 'text-success'}`}>
+                                        </TableCell>
+                                        <TableCell className='text-center'>
+                                            <span className={`font-bold ${getUserBalance(user._id) < 0 ? 'text-destructive' : 'text-success'}`}>
                                                 ৳{getUserBalance(user._id).toFixed(2)}
                                             </span>
-                                        </td>
-                                        <td className='text-center'>৳{monthlyDeposits.toFixed(2)}</td>
-                                        <td className='flex justify-center'>
-                                            <button
+                                        </TableCell>
+                                        <TableCell className='text-center'>৳{monthlyDeposits.toFixed(2)}</TableCell>
+                                        <TableCell className='text-center'>
+                                            <Button
+                                                type='button'
                                                 onClick={() => openDepositModal(user)} disabled={monthFinalized}
-                                                className='active:scale-90 transition-transform rounded-full font-semibold text-primary-content flex gap-2 bg-primary cursor-pointer items-center px-2 py-2 disabled:cursor-not-allowed disabled:bg-primary/10 disabled:text-primary-content/50'
+                                                size='sm'
                                             >
                                                 <div className='flex gap-2 items-center'>
                                                     {monthFinalized ? <LockKeyhole size={20} /> : <IoIosAddCircle className='text-2xl' />}
                                                     <p>Deposit</p>
                                                 </div>
-                                            </button>
-                                        </td>
-                                    </tr>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
                                 );
                             }) : (
-                                <tr>
-                                    <td colSpan={4} className='text-center py-12'>
+                                <TableRow>
+                                    <TableCell colSpan={4} className='text-center py-12'>
                                         <div className='flex flex-col items-center opacity-10'>
                                             <UserSearch size={56} />
                                             <p className='mt-2 font-black uppercase tracking-[0.2em]'>No results</p>
                                         </div>
-                                    </td>
-                                </tr>
+                                    </TableCell>
+                                </TableRow>
                             )}
-                        </tbody>
-                    </table>
+                        </TableBody>
+                    </Table>
                 </div>
 
                 {/* Recent Deposits */}
@@ -327,121 +332,110 @@ const MemberInfoTable = ({ usersData, depositsData, balancesData, finalizationDa
                     <div className='flex items-center justify-between gap-3 mb-3'>
                         <h3 className='text-lg font-semibold'>Recent Deposits</h3>
                         {!depositsLoading && recentDeposits.length > 0 && (
-                            <span className='text-xs font-semibold uppercase tracking-widest text-base-content/40'>
+                            <span className='text-xs font-semibold uppercase tracking-widest text-foreground/40'>
                                 {recentDeposits.length} Deposits
                             </span>
                         )}
                     </div>
                     <div className='overflow-auto max-h-96'>
-                        <table className='table table-xs'>
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Member</th>
-                                    <th>Amount</th>
-                                    <th>Notes</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead>Member</TableHead>
+                                    <TableHead>Amount</TableHead>
+                                    <TableHead>Notes</TableHead>
+                                    <TableHead></TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
                                 {depositsLoading ? (
                                     Array.from({ length: 5 }).map((_, index) => (
                                         <DepositRowSkeleton key={index} />
                                     ))
                                 ) : recentDeposits.length ? recentDeposits.map((deposit) => (
-                                    <tr key={deposit._id}>
-                                        <td>{format(new Date(deposit.depositDate), 'dd MMM')}</td>
-                                        <td>{deposit.userName}</td>
-                                        <td className='font-medium'>৳{deposit.amount.toFixed(2)}</td>
-                                        <td className='text-xs'>{deposit.notes || '-'}</td>
-                                        <td>
-                                            <button
+                                    <TableRow key={deposit._id}>
+                                        <TableCell>{format(new Date(deposit.depositDate), 'dd MMM')}</TableCell>
+                                        <TableCell>{deposit.userName}</TableCell>
+                                        <TableCell className='font-medium'>৳{deposit.amount.toFixed(2)}</TableCell>
+                                        <TableCell className='text-xs'>{deposit.notes || '-'}</TableCell>
+                                        <TableCell>
+                                            <Button
+                                                type='button'
+                                                variant='ghost'
+                                                size='icon-sm'
+                                                aria-label={`Delete deposit for ${deposit.userName}`}
                                                 onClick={() => handleDeleteDeposit(deposit._id)}
-                                                className=' cursor-pointer text-error self-center hover:bg-base-200 p-2 rounded-full text-sm'
+                                                className='text-destructive'
                                             >
                                                 <FiTrash2 />
-                                            </button>
-                                        </td>
-                                    </tr>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
                                 )) : (
-                                    <tr>
-                                        <td colSpan={5} className='text-center text-base-content/50 py-6'>No deposits recorded</td>
-                                    </tr>
+                                    <TableRow>
+                                        <TableCell colSpan={5} className='text-center text-foreground/50 py-6'>No deposits recorded</TableCell>
+                                    </TableRow>
                                 )}
-                            </tbody>
-                        </table>
+                            </TableBody>
+                        </Table>
                     </div>
                 </div>
             </div>
-            {/* Deposit Modal */}
-            <AnimatePresence>
-                {showDepositModal && (
-                    <div className="modal modal-open">
-                        <Motion.div layout
-                            initial={{ filter: "blur(20px)", y: 100 }}
-                            animate={{ filter: "none", y: 0, opacity: 1 }}
-                            exit={{ filter: "blur(20px)", y: 20, opacity: 0 }} 
-                         className="modal-box w-[94vw] mx-auto">
-                            <h3 className="font-bold text-lg mb-4">
-                                {editingDeposit ? 'Edit Deposit' : 'Add Deposit'} - {selectedUser?.name}
-                            </h3>
-
-                            <div className='flex flex-col gap-3'>
-                                <div className='grid grid-cols-2 gap-3'>
-                                <div>
-                                    <label className='label'>Month</label>
-                                    <select
-                                        value={selectedDepositMonth}
-                                        onChange={(e) => {
-                                            const depositYear = depositMonth?.split('-')[0] || String(currentYear);
-                                            setDepositMonth(`${depositYear}-${e.target.value}`);
-                                        }}
-                                        className='select select-bordered w-full'
-                                        aria-label='Deposit month'
-                                    >
-                                        {depositMonthOptions.map((month) => (
-                                            <option key={month.value} value={month.value}>{month.label}</option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label className='label'>Amount (৳)</label>
-                                    <input
-                                        type="number"
-                                        value={depositAmount}
-                                        onChange={(e) => setDepositAmount(e.target.value)}
-                                        className='input input-bordered w-full'
-                                        placeholder='Enter amount'
-                                    />
-                                </div>
-                                </div>
-
-                                <div>
-                                    <label className='label'>Notes (Optional)</label>
-                                    <textarea
-                                        value={depositNotes}
-                                        onChange={(e) => setDepositNotes(e.target.value)}
-                                        className='textarea textarea-bordered w-full'
-                                        placeholder='Add notes'
-                                    />
-                                </div>
+            <Dialog open={showDepositModal} onOpenChange={setShowDepositModal}>
+                <DialogContent className="w-[94vw] max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>{editingDeposit ? 'Edit Deposit' : 'Add Deposit'} - {selectedUser?.name}</DialogTitle>
+                        <DialogDescription>Enter the deposit month, amount, and optional notes.</DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-col gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Month</label>
+                                <Select
+                                    value={selectedDepositMonth}
+                                    onValueChange={(monthValue) => {
+                                        const depositYear = depositMonth?.split('-')[0] || String(currentYear);
+                                        setDepositMonth(depositYear + '-' + monthValue);
+                                    }}
+                                >
+                                    <SelectTrigger className="w-full" aria-label="Deposit month"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                    {depositMonthOptions.map((month) => (
+                                        <SelectItem key={month.value} value={month.value}>{month.label}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
-
-                            <div className="modal-action">
-                                <button onClick={handleDepositSubmit} className='btn btn-primary'>
-                                    {editingDeposit ? 'Update' : 'Add'} Deposit
-                                </button>
-                                <button onClick={() => setShowDepositModal(false)} className='btn'>
-                                    Cancel
-                                </button>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Amount (&#2547;)</label>
+                                <Input
+                                    type="number"
+                                    value={depositAmount}
+                                    onChange={(event) => setDepositAmount(event.target.value)}
+                                    placeholder="Enter amount"
+                                />
                             </div>
-                        </Motion.div>
-                        <div className="modal-backdrop" onClick={() => setShowDepositModal(false)}></div>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Notes (Optional)</label>
+                            <Textarea
+                                value={depositNotes}
+                                onChange={(event) => setDepositNotes(event.target.value)}
+                                placeholder="Add notes"
+                            />
+                        </div>
                     </div>
-                )
-                }
-            </AnimatePresence>
+                    <DialogFooter>
+                        <Button onClick={handleDepositSubmit}>
+                            {editingDeposit ? 'Update' : 'Add'} Deposit
+                        </Button>
+                        <Button variant="outline" onClick={() => setShowDepositModal(false)}>
+                            Cancel
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }

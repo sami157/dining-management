@@ -162,7 +162,7 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
     if (loading) return null;
 
     return (
-        <div className={`h-full mx-auto md:w-100 bg-base-100 border ${isToday ? 'border-primary border-dashed' : 'border-base-300'} rounded-2xl overflow-hidden transition-all duration-500 ease-in-out`}>
+        <div className={`h-full mx-auto md:w-100 bg-card border ${isToday ? 'border-primary border-dashed' : 'border-border'} rounded-2xl overflow-hidden transition-all duration-500 ease-in-out`}>
             <div className="p-5 flex flex-col h-full">
                 <div className="mb-4">
                     <div className="flex justify-between items-start">
@@ -175,7 +175,7 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
                             </p>
                         </div>
                         {isToday && (
-                            <span className="text-sm px-2 py-1 rounded-md bg-primary text-primary-content font-bold">
+                            <span className="text-sm px-2 py-1 rounded-md bg-primary text-primary-foreground font-bold">
                                 Today
                             </span>
                         )}
@@ -193,12 +193,12 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
                                 const isLoadingMeal = Boolean(meal.isLoading);
                                 const isReg = meal.isRegistered;
                                 const mealCardClass = isLoadingMeal
-                                    ? 'bg-base-200 border-base-300 border-dashed border'
+                                    ? 'bg-muted border-border border-dashed border'
                                     : !meal.isAvailable
-                                        ? 'bg-none border-dashed border-base-300 border'
+                                        ? 'bg-transparent border-dashed border-border border'
                                         : isReg
                                             ? 'bg-primary/10 border-primary/30'
-                                            : 'bg-base-200 border-base-300';
+                                            : 'bg-muted border-border';
                                 const rowRequestId = meal.registrationId || meal.mealType;
                                 const rowIsLoading = requestedMealId === rowRequestId;
 
@@ -222,7 +222,7 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
                                                     </h3>
                                                     <motion.div layout>
                                                         {isLoadingMeal ? (
-                                                            <span className="skeleton skeleton-text text-xs font-bold opacity-40 w-20">Weight</span>
+                                                            <span className="animate-pulse bg-muted opacity-50 text-xs font-bold opacity-40 w-20">Weight</span>
                                                         ) : (
                                                             meal.weight && (
                                                                 <span className="opacity-40 text-xs font-bold">
@@ -236,7 +236,7 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
 
                                             <div className="flex items-center gap-2">
                                                 {isLoadingMeal ? (
-                                                    <p className="skeleton skeleton-text text-sm font-semibold">Controls</p>
+                                                    <p className="animate-pulse bg-muted opacity-50 text-sm font-semibold">Controls</p>
                                                 ) : (
                                                     <>
                                                         {isReg && (
@@ -247,12 +247,12 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
                                                                         e.stopPropagation();
                                                                         openCommentEditor(meal);
                                                                     }}
-                                                                    className="flex p-2 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content/60 transition-colors hover:border-primary hover:text-primary"
+                                                                    className="flex p-2 items-center justify-center rounded-full border border-border bg-card text-foreground/60 transition-colors hover:border-primary hover:text-primary"
                                                                     aria-label="Add meal comment"
                                                                 >
                                                                     <MessageSquarePlus size={16} strokeWidth={2} />
                                                                 </button>
-                                                                <div className="flex items-center gap-1 bg-base-100 px-2 py-1 rounded-lg border border-base-300">
+                                                                <div className="flex items-center gap-1 bg-card px-2 py-1 rounded-lg border border-border">
                                                                     <button
                                                                         type="button"
                                                                         onClick={(e) => {
@@ -293,9 +293,9 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
                                                             ) : isReg ? (
                                                                 <CircleCheckBig size={28} className="text-primary fill-primary/10" />
                                                             ) : meal.isAvailable ? (
-                                                                <Circle size={28} className="text-base-content/20 hover:text-primary/40 transition-colors" />
+                                                                <Circle size={28} className="text-foreground/20 hover:text-primary/40 transition-colors" />
                                                             ) : (
-                                                                <CircleX size={28} className="text-base-content/20 hover:text-primary/40 transition-colors" />
+                                                                <CircleX size={28} className="text-foreground/20 hover:text-primary/40 transition-colors" />
                                                             )}
                                                         </button>
                                                     </>
@@ -305,10 +305,10 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
 
                                         <div className="bangla-text p-2 text-sm rounded-lg font-medium text-center leading-relaxed">
                                             {isLoadingMeal ? (
-                                                <p className="skeleton skeleton-text mx-auto">Menu</p>
+                                                <p className="animate-pulse bg-muted opacity-50 mx-auto">Menu</p>
                                             ) : (
                                                 meal.menu || (
-                                                    <span className="text-base-content/25">
+                                                    <span className="text-foreground/25">
                                                         {meal.isAvailable ? <p>Menu Pending</p> : <p>N/A</p>}
                                                     </span>
                                                 )
@@ -331,6 +331,7 @@ const UpcomingMealCard = ({ date, schedule = {}, dataLoading, refetch }) => {
                 </div>
             </div>
             <MealCommentModal
+                key={`${commentTarget?.registrationId || 'closed'}-${Boolean(commentTarget)}`}
                 open={Boolean(commentTarget)}
                 title={commentTarget ? `${commentTarget.dateLabel} - ${commentTarget.label}` : 'Meal Comment'}
                 initialComment={commentTarget?.initialComment || ''}

@@ -1,8 +1,8 @@
-import React from 'react'
-import Sidebar from '../components/Sidebar'
-import { Outlet } from 'react-router'
+'use client';
 
-const AdminDashboardLayout = () => {
+import Sidebar from '../components/Sidebar'
+
+const AdminDashboardLayout = ({ children }) => {
   return (
     <div className='min-h-screen'>
       <div className='flex flex-col md:flex-row gap-4'>
@@ -10,7 +10,7 @@ const AdminDashboardLayout = () => {
           <Sidebar />
         </div>
         <div className='lg:w-11/12 mx-auto'>
-          <Outlet />
+          {children}
         </div>
       </div>
     </div>

@@ -15,9 +15,9 @@ export const UserMonthlyStats = ({ finalizationData, finalizationLoading }) => {
     // 2. No Data State
     if (!finalizationData) {
         return (
-            <div className="bg-base-200/50 rounded-xl p-10 border-2 border-dashed border-base-300 flex flex-col items-center justify-center text-center">
-                <Receipt size={40} className="text-base-content/20 mb-3" />
-                <p className='text-xs font-black uppercase tracking-[0.2em] text-base-content/40'>
+            <div className="bg-muted/50 rounded-xl p-10 border-2 border-dashed border-border flex flex-col items-center justify-center text-center">
+                <Receipt size={40} className="text-foreground/20 mb-3" />
+                <p className='text-xs font-black uppercase tracking-[0.2em] text-foreground/40'>
                     No finalization record for this month
                 </p>
             </div>
@@ -35,7 +35,7 @@ export const UserMonthlyStats = ({ finalizationData, finalizationLoading }) => {
                 <h2 className='text-xl font-black uppercase tracking-tighter'>Monthly Summary</h2>
             </div>
 
-            <div className='bg-base-100 rounded-2xl p-4 sm:p-4 space-y-6'>
+            <div className='bg-card rounded-2xl p-4 sm:p-4 space-y-6'>
                 {/* Stats Grid */}
                 <div className='grid grid-cols-2 gap-4'>
                     <StatBox 
@@ -68,7 +68,7 @@ export const UserMonthlyStats = ({ finalizationData, finalizationLoading }) => {
                     relative overflow-hidden rounded-xl p-6 text-center transition-all duration-500
                     ${newBalance >= 0 
                         ? 'bg-success/5 text-success' 
-                        : 'bg-error/5 text-error'}
+                        : 'bg-destructive/5 text-destructive'}
                 `}>
                     <div className='relative z-10'>
                         <div className='text-[10px] font-black uppercase tracking-[0.3em] opacity-60 mb-1'>
@@ -94,12 +94,12 @@ const StatBox = ({ label, value, isNegative, isDynamic, icon }) => {
     const isGreen = isDynamic && val >= 0;
 
     return (
-        <div className='bg-base-200/90 rounded-xl p-4 flex flex-col gap-1 transition-hover hover:bg-base-200'>
+        <div className='bg-muted/90 rounded-xl p-4 flex flex-col gap-1 transition-hover hover:bg-muted'>
             <div className='flex items-center gap-2 opacity-40 mb-1'>
                 {icon}
                 <span className='text-[9px] font-black uppercase tracking-widest leading-none'>{label}</span>
             </div>
-            <div className={`text-lg font-black tracking-tighter ${isRed ? 'text-error' : isGreen ? 'text-success' : 'text-base-content'}`}>
+            <div className={`text-lg font-black tracking-tighter ${isRed ? 'text-destructive' : isGreen ? 'text-success' : 'text-foreground'}`}>
                 ৳{val.toFixed(0)}
             </div>
         </div>

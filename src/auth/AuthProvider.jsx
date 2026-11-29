@@ -1,14 +1,19 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signOut, updateProfile } from "firebase/auth";
 import { AuthContext } from './AuthContext.jsx';
-import { auth } from '../../firebase/firebase.init.js';
+import { getFirebaseAuth } from '../../firebase/firebase.init.js';
 
 const AuthProvider = ({ children }) => {
     const [user, setUser] = useState()
     const [loading, setLoading] = useState(true)
     const [errorMessage, setErrorMessage] = useState('')
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        const firebaseAuth = getFirebaseAuth();
+        if (!firebaseAuth) return undefined;
+
+        const unsubscribe = onAuthStateChanged(firebaseAuth, async (currentUser) => {
             setUser(currentUser);
             setLoading(false);
             setErrorMessage('');
@@ -18,24 +23,25 @@ const AuthProvider = ({ children }) => {
 
 
     const createUser = async (email, password) => {
-        return createUserWithEmailAndPassword(auth, email, password)
+        return createUserWithEmailAndPassword(getFirebaseAuth(), email, password)
     }
 
     const signInUser = (email, password) => {
-        return signInWithEmailAndPassword(auth, email, password)
+        return signInWithEmailAndPassword(getFirebaseAuth(), email, password)
     }
 
     const resetPasswordByEmail = (email) => {
-        return sendPasswordResetEmail(auth, email)
+        return sendPasswordResetEmail(getFirebaseAuth(), email)
     }
 
     const signOutUser = () => {
-        return signOut(auth)
+        return signOut(getFirebaseAuth())
     }
 
     const updateUserProfile = (name, image) => {
+        const firebaseAuth = getFirebaseAuth();
         if (name || image) {
-            return updateProfile(authData.auth.currentUser, {
+            return updateProfile(firebaseAuth?.currentUser, {
                 displayName: name && name,
                 photoURL: image && image
             })
@@ -44,7 +50,6 @@ const AuthProvider = ({ children }) => {
     }
 
     const authData = {
-        auth,
         user,
         setUser,
         loading,
