@@ -182,7 +182,7 @@ export const MealSheet = () => {
                 </div>
                 {/* Table and Footer */}
                 <div className='space-y-2'>
-                    <div className='overflow-x-auto h-95 md:h-screen grow border border-border mask-b-from-98% mask-b-to-100%'>
+                    <div className='h-95 overflow-y-auto overflow-x-hidden scrollbar-thin w-fit md:h-screen scroll-fade meal-sheet-scrollbar'>
                         <Table>
                             <TableHeader className='rounded top-0'>
                                 <TableRow className='text-foreground/70'>

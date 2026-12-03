@@ -88,7 +88,7 @@ const Login = () => {
     }
 
     return (
-        <div className='flex flex-col gap-4 min-h-screen items-center mt-[calc(100vh/5)]'>
+        <div className='flex flex-col gap-4 min-h-screen items-center mt-[20vh]'>
             <p className='text-4xl font-bold'>{isRecoveryMode ? 'Account Recovery' : 'Login'}</p>
 
             <form onSubmit={isRecoveryMode ? handleRecoverySubmit(onRecoverySubmit) : handleLoginSubmit(onLoginSubmit)}>

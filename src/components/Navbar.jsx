@@ -155,7 +155,7 @@ const Navbar = () => {
       <AnimatePresence>
         {(isAdminDashboard || isUserDashboard) && dashboardMenuOpen && (
           <MotionDiv
-            className="fixed inset-0 z-[70] md:hidden"
+            className="fixed inset-0 z-70 md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

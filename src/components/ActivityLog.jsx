@@ -194,19 +194,19 @@ const ActivityEntry = ({ log, isOwnView }) => {
                             {log.target?.name && (
                                 <span className="inline-flex min-w-0 items-start gap-1.5">
                                     <UserRound className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
-                                    <span className="min-w-0 break-words">Target: {log.target.name}</span>
+                                    <span className="min-w-0 wrap-break-word">Target: {log.target.name}</span>
                                 </span>
                             )}
                             {log.actor?.type === 'user' && log.actor?.name && (
                                 <span className="inline-flex min-w-0 items-start gap-1.5">
                                     <UsersRound className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
-                                    <span className="min-w-0 break-words">Actor: {log.actor.name}</span>
+                                    <span className="min-w-0 wrap-break-word">Actor: {log.actor.name}</span>
                                 </span>
                             )}
                             {log.actor?.type === 'system' && (
                                 <span className="inline-flex min-w-0 items-start gap-1.5">
                                     <Zap className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
-                                    <span className="min-w-0 break-words">{log.actor.label || 'System action'}</span>
+                                    <span className="min-w-0 wrap-break-word">{log.actor.label || 'System action'}</span>
                                 </span>
                             )}
                         </div>

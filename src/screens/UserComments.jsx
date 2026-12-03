@@ -115,7 +115,7 @@ const UserComments = () => {
                                     <TableRow key={row.id}>
                                         <TableCell>{format(new Date(row.date), 'dd MMM yyyy')}</TableCell>
                                         <TableCell>{getMealLabel(row.mealType)}</TableCell>
-                                        <TableCell className="max-w-xl whitespace-normal break-words">{row.description}</TableCell>
+                                        <TableCell className="max-w-xl whitespace-normal wrap-break-word">{row.description}</TableCell>
                                         <TableCell className="text-right">
                                             <Button
                                                 type="button"
