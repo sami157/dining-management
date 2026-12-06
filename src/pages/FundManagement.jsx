@@ -152,6 +152,7 @@ const FundManagement = () => {
   const refreshFinanceMonthData = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['finalization', currentMonth] }),
+      queryClient.invalidateQueries({ queryKey: ['scheduleMonthFinalization', currentMonth] }),
       queryClient.invalidateQueries({ queryKey: ['runningMealRate', currentMonth] }),
       queryClient.invalidateQueries({ queryKey: ['deposits', currentMonth] }),
       queryClient.invalidateQueries({ queryKey: ['expenses', currentMonth] }),

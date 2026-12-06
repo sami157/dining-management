@@ -1,11 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import useAxiosSecure from '../hooks/useAxiosSecure';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { format, addDays, startOfWeek, endOfWeek } from 'date-fns';
 import MealCard from '../components/MealCard';
 import toast from 'react-hot-toast';
 import Loading from '../components/Loading';
 import { ChevronLeft, ChevronRight, Calendar, PlusCircle } from 'lucide-react'; // Optional: icon library
+
+const getScheduleMonth = (scheduleDate) => {
+    const date = new Date(scheduleDate);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 7);
+};
 
 const MealSchedule = () => {
     const axiosSecure = useAxiosSecure();
@@ -19,6 +24,35 @@ const MealSchedule = () => {
             return response.data.schedules;
         },
     });
+
+    const scheduleMonths = useMemo(() => (
+        Array.from(new Set(
+            (schedules || [])
+                .map(schedule => getScheduleMonth(schedule.date))
+                .filter(Boolean)
+        ))
+    ), [schedules]);
+
+    const monthFinalizationQueries = useQueries({
+        queries: scheduleMonths.map(month => ({
+            queryKey: ['scheduleMonthFinalization', month],
+            queryFn: async () => {
+                try {
+                    const response = await axiosSecure.get(`/finance/finalization/${month}`);
+                    return response.data.finalization ?? null;
+                } catch (error) {
+                    if (error?.response?.status === 404) return null;
+                    throw error;
+                }
+            },
+            retry: (failureCount, error) =>
+                error?.response?.status !== 404 && failureCount < 3
+        }))
+    });
+
+    const finalizationByMonth = new Map(
+        scheduleMonths.map((month, index) => [month, monthFinalizationQueries[index]?.data ?? null])
+    );
 
     const {
         data: registrations,
@@ -148,6 +182,7 @@ const MealSchedule = () => {
                             <div key={schedule._id || index} className="group h-full">
                                 <MealCard
                                     schedule={schedule}
+                                    isMonthFinalized={Boolean(finalizationByMonth.get(getScheduleMonth(schedule.date)))}
                                     onUpdate={handleUpdateSchedule}
                                     onDelete={handleDeleteSchedule}
                                     registrationCounts={registrationCounts}

@@ -7,8 +7,31 @@ import { getMealLabel } from '../utils/mealTypes';
 
 const MotionDiv = motion.div;
 
+const getEditableWeight = (weight) =>
+    typeof weight === 'number' && Number.isFinite(weight) && weight > 0 ? weight : 1;
+
+const createEditedSchedule = (schedule) => ({
+    isHoliday: schedule.isHoliday,
+    availableMeals: (schedule.availableMeals || []).map(meal => ({
+        ...meal,
+        ...(meal.isAvailable ? { weight: getEditableWeight(meal.weight) } : {})
+    }))
+});
+
+const createWeightDrafts = (availableMeals = []) => Object.fromEntries(
+    availableMeals.map(meal => [meal.mealType, String(getEditableWeight(meal.weight))])
+);
+
+const parsePositiveWeight = (value) => {
+    if (typeof value !== 'string' || value.trim() === '') return null;
+
+    const weight = Number(value);
+    return Number.isFinite(weight) && weight > 0 ? weight : null;
+};
+
 const MealCard = ({
     schedule,
+    isMonthFinalized = false,
     onUpdate,
     onDelete,
     registrationCounts,
@@ -16,12 +39,9 @@ const MealCard = ({
     registrationsError
 }) => {
     const [isEditing, setIsEditing] = useState(false);
-    const initialEditedSchedule = {
-        isHoliday: schedule.isHoliday,
-        availableMeals: schedule.availableMeals
-    };
-    const [editedSchedule, setEditedSchedule] = useState(initialEditedSchedule);
-    const editedScheduleRef = useRef(initialEditedSchedule);
+    const [editedSchedule, setEditedSchedule] = useState(() => createEditedSchedule(schedule));
+    const editedScheduleRef = useRef(editedSchedule);
+    const [weightDrafts, setWeightDrafts] = useState(() => createWeightDrafts(schedule.availableMeals));
     const [pendingMealType, setPendingMealType] = useState(null);
     const [mealToDelete, setMealToDelete] = useState(null);
 
@@ -52,6 +72,14 @@ const MealCard = ({
                 };
             })
         };
+
+        if (isAvailable) {
+            const restoredMeal = nextDraft.availableMeals.find(meal => meal.mealType === mealType);
+            setWeightDrafts(prev => ({
+                ...prev,
+                [mealType]: String(restoredMeal.weight || 1)
+            }));
+        }
 
         editedScheduleRef.current = nextDraft;
         setEditedSchedule(nextDraft);
@@ -107,10 +135,15 @@ const MealCard = ({
     }, [mealToDelete]);
 
     const handleWeightChange = (mealType, newWeight) => {
+        setWeightDrafts(prev => ({ ...prev, [mealType]: newWeight }));
+
+        const parsedWeight = parsePositiveWeight(newWeight);
+        if (parsedWeight === null) return;
+
         updateEditedSchedule(prev => ({
             ...prev,
             availableMeals: prev.availableMeals.map(meal =>
-                meal.mealType === mealType ? { ...meal, weight: parseFloat(newWeight) || 0 } : meal
+                meal.mealType === mealType ? { ...meal, weight: parsedWeight } : meal
             )
         }));
     };
@@ -127,9 +160,32 @@ const MealCard = ({
     const handleDelete = async () => {
         await onDelete(schedule._id);
     };
+
+    const handleStartEditing = () => {
+        const nextDraft = createEditedSchedule(schedule);
+        editedScheduleRef.current = nextDraft;
+        setEditedSchedule(nextDraft);
+        setWeightDrafts(createWeightDrafts(schedule.availableMeals));
+        setIsEditing(true);
+    };
+
+    const hasInvalidAvailableWeight = editedSchedule.availableMeals.some(meal =>
+        meal.isAvailable && parsePositiveWeight(weightDrafts[meal.mealType]) === null
+    );
+
     const handleSave = async () => {
+        if (hasInvalidAvailableWeight) return;
+
+        const scheduleToSave = {
+            ...editedSchedule,
+            availableMeals: editedSchedule.availableMeals.map(meal => meal.isAvailable
+                ? { ...meal, weight: parsePositiveWeight(weightDrafts[meal.mealType]) }
+                : meal
+            )
+        };
+
         try {
-            await onUpdate(schedule._id, editedSchedule);
+            await onUpdate(schedule._id, scheduleToSave);
             setIsEditing(false);
         } catch {
             // The parent update handler already displays the request error toast.
@@ -137,12 +193,10 @@ const MealCard = ({
     };
 
     const handleCancel = () => {
-        const resetSchedule = {
-            isHoliday: schedule.isHoliday,
-            availableMeals: schedule.availableMeals
-        };
+        const resetSchedule = createEditedSchedule(schedule);
         editedScheduleRef.current = resetSchedule;
         setEditedSchedule(resetSchedule);
+        setWeightDrafts(createWeightDrafts(schedule.availableMeals));
         setIsEditing(false);
     };
 
@@ -182,15 +236,19 @@ const MealCard = ({
                             <button onClick={handleCancel} className='hover:bg-base-200 cursor-pointer p-2 rounded-lg'>
                                 Cancel
                             </button>
-                            <button onClick={handleSave} className='hover:bg-base-200 text-primary font-black cursor-pointer p-2 rounded-lg'>
+                            <button
+                                disabled={hasInvalidAvailableWeight}
+                                onClick={handleSave}
+                                className='hover:bg-base-200 text-primary font-black cursor-pointer p-2 rounded-lg disabled:cursor-not-allowed disabled:opacity-50'
+                            >
                                 Save
                             </button>
                         </>
                     ) : (
                         <button
-                            disabled={isEditing}
-                            onClick={() => setIsEditing(true)}
-                            className='hover:bg-base-300 border border-base-200 cursor-pointer p-2 rounded-lg'
+                            disabled={isEditing || isMonthFinalized}
+                            onClick={handleStartEditing}
+                            className='hover:bg-base-300 border border-base-200 cursor-pointer p-2 rounded-lg disabled:cursor-not-allowed disabled:opacity-50'
                         >
                             <Edit2 size={16} />
                         </button>
@@ -279,7 +337,7 @@ const MealCard = ({
                                                 <input
                                                     type="number"
                                                     step="0.1"
-                                                    value={meal.weight || 1}
+                                                    value={weightDrafts[meal.mealType] ?? String(meal.weight || 1)}
                                                     onChange={(e) => handleWeightChange(meal.mealType, e.target.value)}
                                                     className='input h-9 w-24'
                                                 />
